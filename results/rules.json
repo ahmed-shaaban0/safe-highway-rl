@@ -1,0 +1,33 @@
+{
+  "seed": 1000,
+  "density": 15.0,
+  "agent_driver": {
+    "v0": 35.0,
+    "headway": 1.5,
+    "accel": 1.5,
+    "brake": 2.0,
+    "polite": 0.25
+  },
+  "results": [
+    {
+      "driver": "IDM, stays in lane",
+      "episodes": 2000,
+      "collisions_per_100_km": 0.0,
+      "traffic_collisions": 0,
+      "mean_speed_m_s": 23.313933070192398,
+      "share_below_1_s_headway": 2.5e-06,
+      "lane_changes_per_km": 0.0,
+      "km": 2797.6719684230875
+    },
+    {
+      "driver": "IDM and MOBIL",
+      "episodes": 2000,
+      "collisions_per_100_km": 0.0,
+      "traffic_collisions": 0,
+      "mean_speed_m_s": 23.501513763586065,
+      "share_below_1_s_headway": 0.0008741666666666664,
+      "lane_changes_per_km": 0.24714720046386698,
+      "km": 2820.1816516303275
+    }
+  ]
+}

@@ -153,3 +153,13 @@ def test_bad_input():
         env.step(np.array([1, 5]))
     with pytest.raises(ValueError):
         VecHighway(1, Traffic(density=200))
+
+
+def test_rule_driver_can_be_kept_in_its_lane():
+    env = VecHighway(8, seed=2)
+    env.reset()
+    lanes = env.cars.lane[:, 0].copy()
+    for _ in range(60):
+        *_, info = env.step_rules(lane_changes=False)
+        assert not info["lane_change"].any()
+    np.testing.assert_array_equal(env.cars.lane[:, 0], lanes)
