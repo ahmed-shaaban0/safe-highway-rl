@@ -40,7 +40,7 @@ Written from scratch and vectorised over environments, because the experiments n
 
 ## Milestones
 
-- [ ] **1. Simulator and traffic.** Vectorised simulator, IDM and MOBIL, rule-based drivers, tests (IDM equilibrium gap matches the closed form, traffic alone never collides, vectorised and single runs agree, lane-change timing), continuous integration, steps per second measured, a short animation of the traffic.
+- [x] **1. Simulator and traffic.** Vectorised simulator, IDM and MOBIL, rule-based drivers, tests (IDM equilibrium gap matches the closed form, traffic alone never collides, vectorised and single runs agree, lane-change timing), continuous integration, steps per second measured, a short animation of the traffic.
 - [ ] **2. Learning.** PPO checked on a small problem with a known answer, the crash-penalty runs, PPO-Lagrangian, the shield, tests that the shield never lets an unsafe action through, first learning curves.
 - [ ] **3. Experiments.** All methods with five seeds in all traffic conditions, transfer to `highway-env`, statistics, figures, hypotheses checked one by one.
 - [ ] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.
