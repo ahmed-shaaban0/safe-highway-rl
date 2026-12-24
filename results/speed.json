@@ -1,0 +1,107 @@
+{
+  "cpu": "Intel(R) Xeon(R) Processor",
+  "python": "3.13.18",
+  "numpy": "2.5.5",
+  "numba": "0.68.1",
+  "envs": 64,
+  "steps_per_run": 2000,
+  "seed": 0,
+  "results": [
+    {
+      "density": 7.5,
+      "cars": 22,
+      "policy": "keep",
+      "decisions_per_second": 81701,
+      "runs": [
+        83050,
+        81701,
+        74733
+      ],
+      "mean_episode_decisions": 107.1
+    },
+    {
+      "density": 7.5,
+      "cars": 22,
+      "policy": "random",
+      "decisions_per_second": 66900,
+      "runs": [
+        65501,
+        66900,
+        67793
+      ],
+      "mean_episode_decisions": 60.9
+    },
+    {
+      "density": 15.0,
+      "cars": 45,
+      "policy": "keep",
+      "decisions_per_second": 38371,
+      "runs": [
+        42265,
+        38371,
+        38171
+      ],
+      "mean_episode_decisions": 96.1
+    },
+    {
+      "density": 15.0,
+      "cars": 45,
+      "policy": "random",
+      "decisions_per_second": 33254,
+      "runs": [
+        34243,
+        33254,
+        28079
+      ],
+      "mean_episode_decisions": 42.2
+    },
+    {
+      "density": 22.5,
+      "cars": 68,
+      "policy": "keep",
+      "decisions_per_second": 29983,
+      "runs": [
+        29520,
+        31244,
+        29983
+      ],
+      "mean_episode_decisions": 100.0
+    },
+    {
+      "density": 22.5,
+      "cars": 68,
+      "policy": "random",
+      "decisions_per_second": 20812,
+      "runs": [
+        22227,
+        20812,
+        17914
+      ],
+      "mean_episode_decisions": 30.8
+    },
+    {
+      "density": 30.0,
+      "cars": 90,
+      "policy": "keep",
+      "decisions_per_second": 24031,
+      "runs": [
+        24031,
+        23268,
+        24751
+      ],
+      "mean_episode_decisions": 101.8
+    },
+    {
+      "density": 30.0,
+      "cars": 90,
+      "policy": "random",
+      "decisions_per_second": 15320,
+      "runs": [
+        15428,
+        14867,
+        15320
+      ],
+      "mean_episode_decisions": 22.7
+    }
+  ]
+}
