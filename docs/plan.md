@@ -22,13 +22,14 @@ Written from scratch and vectorised over environments, because the experiments n
 - Observation: own speed and lane, and for each lane the gap and relative speed of the nearest car in front and behind, clipped and scaled.
 - Collision: two cars overlap in a lane that both occupy. The cause (rear-end by the agent, rear-end by another car, lane change) is recorded.
 - Reward: scaled speed, a small lane-change cost, and minus the crash penalty.
+- In training, a crash costs its penalty and nothing else: the value of the next episode is added. Changed in milestone 2. If a crash also ended all further reward, it would cost about 70 before any penalty, and penalties from 1 to 30 would hardly differ.
 
 ## Methods
 
 1. **Rule-based drivers:** IDM with MOBIL, and IDM that stays in its lane.
 2. **PPO** from scratch (GAE, clipping, 2 x 128 tanh network), with crash penalties 1, 3, 10 and 30.
 3. **PPO-Lagrangian:** a target crash rate, with the multiplier learned on the side (Ray et al., 2019).
-4. **Shield:** the Responsibility-Sensitive Safety distances (Shalev-Shwartz et al., 2017). An action is allowed only if the front gap, and for a lane change both gaps in the target lane, stay RSS-safe. If none is, the car brakes. Tested in two forms: at test time only, and during training as well.
+4. **Shield:** the Responsibility-Sensitive Safety distances (Shalev-Shwartz et al., 2017). An action is allowed only if the front gap, and for a lane change both gaps in the target lane, stay RSS-safe. If none is, the car brakes. Tested in two forms: at test time only, and during training as well. The shield reads the same observation as the policy, so it gets the same noise, and it assumes a car just at the edge of view.
 
 ## Evaluation
 
@@ -41,7 +42,7 @@ Written from scratch and vectorised over environments, because the experiments n
 ## Milestones
 
 - [x] **1. Simulator and traffic.** Vectorised simulator, IDM and MOBIL, rule-based drivers, tests (IDM equilibrium gap matches the closed form, traffic alone never collides, vectorised and single runs agree, lane-change timing), continuous integration, steps per second measured, a short animation of the traffic.
-- [ ] **2. Learning.** PPO checked on a small problem with a known answer, the crash-penalty runs, PPO-Lagrangian, the shield, tests that the shield never lets an unsafe action through, first learning curves.
+- [x] **2. Learning.** PPO checked on a small problem with a known answer, the crash-penalty runs, PPO-Lagrangian, the shield, tests that the shield never lets an unsafe action through, first learning curves.
 - [ ] **3. Experiments.** All methods with five seeds in all traffic conditions, transfer to `highway-env`, statistics, figures, hypotheses checked one by one.
 - [ ] **4. Report.** Four-page report in `paper/`, final README, every number checked against the result files.
 

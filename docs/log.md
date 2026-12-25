@@ -22,3 +22,28 @@ Open problems:
 - MOBIL gains little: 23.5 against 23.3 m/s. The rule-based settings need tuning on development traffic before the comparison in milestone 3.
 - In a trial of 100 episodes at double density, no car changed lanes after the warm-up. Check that this traffic is a useful test condition.
 - With many crashes, the 10 s warm-up takes a large share of the run time. Saving settled traffic would avoid it if training turns out too slow.
+
+## 2026-12-25: learning (milestone 2)
+
+Done:
+- PPO and PPO-Lagrangian in NumPy (`highway/nn.py`, `highway/ppo.py`), checked on a corridor with a known best return and on a two-action problem with a known best mix under a cost limit.
+- RSS shield (`highway/shield.py`). Tests move both cars forward under the assumed worst case for every allowed action.
+- 35 runs of 6 million decisions (7 methods, 5 seeds), about 40 minutes on 4 cores. Policies in `results/policies/`, curves and settings in `results/curves/`.
+
+Main numbers (development traffic, seed 1000, 500 episodes per policy, `results/learning.json`):
+- Penalty 1, 3, 10, 30: 414, 158, 3.8, 1.0 collisions per 100 km at 31.2, 28.1, 24.6, 24.4 m/s.
+- Constraint with target 10 and 2: 9.5 and 1.9 per 100 km at 25.1 and 23.8 m/s.
+- All shielded drivers: no collisions, 22.9 to 23.3 m/s.
+
+Decisions:
+- A crash costs only its penalty (see the plan). Changed before the first training run.
+- NumPy instead of a deep learning library: the networks are small and one run does about 22,000 decisions/s on one core.
+- The shield masks actions. In training the policy samples among the allowed ones.
+- Settings (learning rate 1e-3, 4 epochs, batch 8192) are the first ones tried; only the run length was raised to 6 million. No method got its own tuning.
+
+Observations and open problems:
+- Penalty 30 has fewer collisions and more speed than the constraint with target 2 (1.0 at 24.4 against 1.9 at 23.8). The multiplier may need tuning; check before milestone 3.
+- Penalties 1 and 3 are reckless, and nothing lies between 3 (158) and 10 (3.8). The trade-off figure may need a penalty in between.
+- The shield blocks the policy's preferred action in 55 to 80 % of decisions. With masking in training, preferences for blocked actions are never trained, so this share does not show how much the policy relies on the shield.
+- The shield costs much speed. Its braking assumptions are cautious and were not tuned.
+- Only one shield setting was trained (penalty 1), so the shield gives one point, not a curve.
