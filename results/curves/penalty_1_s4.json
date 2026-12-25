@@ -1,0 +1,22 @@
+{
+  "method": "penalty_1",
+  "seed": 4,
+  "decisions": 5996544,
+  "n_envs": 64,
+  "crash_penalty": 1,
+  "n_steps": 128,
+  "epochs": 4,
+  "minibatch": 1024,
+  "lr": 0.001,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip": 0.2,
+  "entropy": 0.01,
+  "hidden": 128,
+  "continuing": true,
+  "cost_limit": null,
+  "multiplier": 1.0,
+  "multiplier_lr": 0.1,
+  "multiplier_max": 200.0,
+  "seconds": 358
+}
