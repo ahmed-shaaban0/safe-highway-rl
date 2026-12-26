@@ -47,3 +47,29 @@ Observations and open problems:
 - The shield blocks the policy's preferred action in 55 to 80 % of decisions. With masking in training, preferences for blocked actions are never trained, so this share does not show how much the policy relies on the shield.
 - The shield costs much speed. Its braking assumptions are cautious and were not tuned.
 - Only one shield setting was trained (penalty 1), so the shield gives one point, not a curve.
+
+## 2026-12-26: experiments (milestone 3)
+
+Done:
+- 15 more runs (penalties 5 and 100, constraint 0.5), 50 policies in total.
+- Decision rules for the hypotheses written into the plan before any run on test traffic (they come after the development results of milestone 2).
+- Test traffic, seed 2000: 690 runs of 400 episodes (`results/experiments.csv`), about 10 minutes on 4 cores.
+- highway-env adapter (`highway/transfer.py`, tested against our observation) and 1,800 episodes (`results/transfer.csv`), about 40 minutes.
+- Statistics, figures, tables: `scripts/analyse.py`.
+
+Main numbers (training density, collisions per 100 km and m/s):
+- Shield in training: 0 at 23.2. Penalty 100: 0.8 at 23.9. Constraint target 2: 2.9 at 23.5. Rule-based, tuned: 0 at 24.3.
+- At twice the density: shield 0, penalty 100 7.1, penalty 30 46, constraint target 2 21.
+- highway-env: penalty 10, 30, 100: 6.1, 2.3, 0; shielded drivers 0.
+- H1 wrong, H2 partly, H3 supported.
+
+Decisions:
+- Evaluation uses the most likely action.
+- The rule-based driver is tuned (headway 0.5 s, politeness 0). The grid ends at 0.5 s, so a shorter headway might be faster still.
+- The shield's assumed braking was varied at test time only, to give it a curve.
+
+Observations and open problems:
+- The shield fails under noise, only in lane changes. It has no margin for measurement errors.
+- The constraint with target 0.5 ends at about 2 on test traffic.
+- `results/learning.json` is the development evaluation of milestone 2 and covers the first 35 policies only.
+- The README numbers in the text are copied from the generated tables; milestone 4 still needs the script that checks them.

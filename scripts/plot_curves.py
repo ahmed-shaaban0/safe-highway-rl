@@ -15,14 +15,17 @@ SMOOTH = 15  # updates, about 120,000 decisions
 # Column title, then (method, label, colour). Darker means a stricter setting.
 GROUPS = [
     ("Crash penalty", [
-        ("penalty_1", "1", "#8cbcf2"),
-        ("penalty_3", "3", "#4f98e8"),
-        ("penalty_10", "10", "#1f6fc7"),
-        ("penalty_30", "30", "#0d3f7a"),
+        ("penalty_1", "1", "#b7d3f6"),
+        ("penalty_3", "3", "#86b6ef"),
+        ("penalty_5", "5", "#5598e7"),
+        ("penalty_10", "10", "#2a78d6"),
+        ("penalty_30", "30", "#1c5cab"),
+        ("penalty_100", "100", "#0d366b"),
     ]),
     ("Constraint (collisions per 100 km)", [
-        ("lagrangian_10", "target 10", "#f47230"),
-        ("lagrangian_2", "target 2", "#9c3d0c"),
+        ("lagrangian_10", "target 10", "#f0986f"),
+        ("lagrangian_2", "target 2", "#eb6834"),
+        ("lagrangian_05", "target 0.5", "#8f3511"),
     ]),
     ("Shield in training", [("shield_1", "penalty 1", "#00876a")]),
 ]
@@ -62,12 +65,14 @@ def main():
                         label=label)
             if column == 0:
                 ax.set_ylabel(ylabel)
-        axes[0, column].legend(frameon=False, fontsize=8, ncols=2,
+        axes[0, column].legend(frameon=False, fontsize=7.5,
+                               ncols=3 if column == 0 else 1,
+                               handlelength=1.2, columnspacing=0.8,
                                loc="upper right")
         axes[1, column].set_xlabel("Decisions (millions)")
     # Linear below 1 so that zero collisions can be shown.
     axes[0, 0].set_yscale("symlog", linthresh=1.0)
-    axes[0, 0].set_ylim(-0.15, 3000)
+    axes[0, 0].set_ylim(-0.15, 30000)
     axes[0, 2].annotate("no collisions", (3.0, 0.15), ha="center",
                         fontsize=8, color="#555555")
     axes[1, 0].set_ylim(21, 32)
