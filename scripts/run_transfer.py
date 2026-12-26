@@ -27,8 +27,8 @@ EPISODES = 40  # per training seed, 200 per method
 SEEDS = range(5)
 RESULTS = ROOT / "results"
 OUT = RESULTS / "transfer.csv"
-# Method and whether the shield is on. The settings with few collisions on
-# development traffic, and penalty 1 behind the shield for hypothesis 3.
+# Method and whether the shield is on: the cautious settings of every method,
+# and penalty 1 behind the shield for hypothesis 3.
 FORMS = [("rules", 0), ("penalty_10", 0), ("penalty_30", 0),
          ("penalty_100", 0), ("lagrangian_2", 0), ("lagrangian_05", 0),
          ("shield_1", 1), ("penalty_1", 1), ("penalty_30", 1)]

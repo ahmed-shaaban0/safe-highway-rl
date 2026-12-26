@@ -1,0 +1,125 @@
+{
+ "H1": {
+  "verdict": "wrong",
+  "compared": {
+   "penalty_100": {
+    "collisions_per_100_km": 0.844951019212249,
+    "speed_shield_minus_penalty": {
+     "difference": -0.7323392156691142,
+     "interval": [
+      -0.7855074294559199,
+      -0.6829025175354013
+     ]
+    }
+   }
+  }
+ },
+ "H2": {
+  "verdict": "partly",
+  "increase_minus_shield": {
+   "penalty_10 to density_1.5": {
+    "difference": 10.927115832216083,
+    "interval": [
+     3.9159900000385974,
+     20.86159957003512
+    ]
+   },
+   "penalty_30 to density_1.5": {
+    "difference": 4.406908603758926,
+    "interval": [
+     1.503818561132783,
+     8.575140699477691
+    ]
+   },
+   "penalty_100 to density_1.5": {
+    "difference": 1.9781973752708524,
+    "interval": [
+     1.3745729057812779,
+     2.595090932789252
+    ]
+   },
+   "lagrangian_10 to density_1.5": {
+    "difference": 21.265424836542575,
+    "interval": [
+     8.686698914155148,
+     40.673413137003486
+    ]
+   },
+   "lagrangian_2 to density_1.5": {
+    "difference": 3.281471418389144,
+    "interval": [
+     2.796098428731904,
+     3.8762052938681286
+    ]
+   },
+   "lagrangian_05 to density_1.5": {
+    "difference": 2.244090414220598,
+    "interval": [
+     -0.0634693198920985,
+     4.768580116762637
+    ]
+   },
+   "penalty_10 to density_2": {
+    "difference": 61.34555829789768,
+    "interval": [
+     19.93555217107499,
+     135.01699253884217
+    ]
+   },
+   "penalty_30 to density_2": {
+    "difference": 44.20495744791759,
+    "interval": [
+     9.531995165674001,
+     105.38321687724014
+    ]
+   },
+   "penalty_100 to density_2": {
+    "difference": 6.233697758809658,
+    "interval": [
+     4.5056209555897535,
+     8.046138053550546
+    ]
+   },
+   "lagrangian_10 to density_2": {
+    "difference": 90.45632599548503,
+    "interval": [
+     28.6020053191393,
+     172.98640082522002
+    ]
+   },
+   "lagrangian_2 to density_2": {
+    "difference": 18.25630723952984,
+    "interval": [
+     13.823368668563415,
+     22.478733725352065
+    ]
+   },
+   "lagrangian_05 to density_2": {
+    "difference": 13.59754787999571,
+    "interval": [
+     6.040567147626007,
+     21.99359616618914
+    ]
+   }
+  }
+ },
+ "H3": {
+  "verdict": "supported",
+  "as_safe": true,
+  "slower": true,
+  "collision_rate": {
+   "difference": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ]
+  },
+  "speed": {
+   "difference": -0.19108541666666667,
+   "interval": [
+    -0.28951516875000155,
+    -0.13069150000000107
+   ]
+  }
+ }
+}
