@@ -38,8 +38,9 @@ RESULTS = ROOT / "results"
 # decision with the speed below.
 TYPICAL_SPEED = 25.0  # m/s
 
-METHODS = {f"penalty_{p}": {"crash_penalty": p} for p in (1, 3, 10, 30)}
+METHODS = {f"penalty_{p}": {"crash_penalty": p} for p in (1, 3, 5, 10, 30, 100)}
 METHODS |= {f"lagrangian_{t}": {"target_per_100_km": t} for t in (2, 10)}
+METHODS["lagrangian_05"] = {"target_per_100_km": 0.5}
 METHODS["shield_1"] = {"crash_penalty": 1, "shield": True}
 
 FIELDS = ("decisions", "collisions_per_100_km", "mean_speed_m_s",
