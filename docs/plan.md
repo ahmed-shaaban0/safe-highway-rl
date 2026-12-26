@@ -39,6 +39,16 @@ Written from scratch and vectorised over environments, because the experiments n
 - 95 % bootstrap intervals over seeds. The main figure is speed against collision rate, one curve per method.
 - **A second simulator:** the best policies drive, without retraining, in `highway-env`, where the road, the cars and the physics come from other people's code.
 
+## How the hypotheses are decided (fixed on 2026-12-26)
+
+Written after the development results of milestone 2 and before any run on test traffic. All rates and speeds are means over the five training seeds; intervals are 95 % bootstrap intervals over seeds. "The shield" is the shield used in training, with its default assumptions.
+
+- **H1**, training density. Take every penalty setting with a collision rate at most 1 per 100 km above the shield's. Supported if there is one and the shield is faster than each of them (interval of the difference above zero). Wrong if one of them is faster than the shield. Otherwise open.
+- **H2**, from training density to 1.5 and 2 times it. For each penalty setting of 10 and more and each constraint, take the increase of its collision rate minus the increase of the shield's. Supported if every interval is above zero, wrong if none is, otherwise partly.
+- **H3**, training density, penalty 1. The shield added at test time is as safe if the interval of the rate difference to the shield used in training lies within 1 per 100 km of zero, and slower if the interval of the speed difference lies below zero. Both are needed.
+
+Added for milestone 3: penalties of 5 and 100 and a constraint of 0.5 collisions per 100 km, to fill the gap between penalty 3 and 10 and to reach low collision rates. The shield is also run with less cautious assumptions (a car ahead brakes at most at 6, 5 or 4 m/s²), which gives it a curve of its own. The rule-based driver is tuned on development traffic (`scripts/tune_rules.py`). Test traffic uses seed 2000.
+
 ## Milestones
 
 - [x] **1. Simulator and traffic.** Vectorised simulator, IDM and MOBIL, rule-based drivers, tests (IDM equilibrium gap matches the closed form, traffic alone never collides, vectorised and single runs agree, lane-change timing), continuous integration, steps per second measured, a short animation of the traffic.
