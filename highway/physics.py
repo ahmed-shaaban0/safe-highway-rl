@@ -221,7 +221,9 @@ def move_cars(cars, e, length, rule_agent, agent_accel, lead, dist, acc):
             lead_v = v[j] if j >= 0 else v[i]
             a = car_accel(cars, e, i, dist[i, m] - CAR_LENGTH, lead_v)
             acc[i] = a if m == 0 else min(a, acc[i])
-    if not rule_agent:
+    if rule_agent:
+        acc[0] = max(acc[0], agent_accel)  # here the hardest braking allowed
+    else:
         acc[0] = agent_accel
     for i in range(n):
         new_v = max(0.0, v[i] + acc[i] * DT)
@@ -261,9 +263,10 @@ def find_crashes(cars, e, lead, dist):
 
 @njit(cache=True)
 def step_envs(cars, actions, envs, length, lanes, substeps, rule_agent,
-              agent_changes, out):
+              agent_changes, rule_brake, out):
     """Advance the listed environments by `substeps` physics steps.
 
+    A rule-based agent brakes with at most `rule_brake`.
     The agent acts first. The other drivers choose their lane changes at the
     end, so the agent sees them before its next decision. An environment stops
     early when the agent crashes. `out` receives, per environment: crash
@@ -281,7 +284,7 @@ def step_envs(cars, actions, envs, length, lanes, substeps, rule_agent,
     back_d = np.empty(lanes)
     for e in envs:
         changed = 0
-        agent_accel = 0.0
+        agent_accel = -rule_brake
         if not rule_agent:
             action = actions[e]
             agent_accel = ACTION_ACCEL[action]

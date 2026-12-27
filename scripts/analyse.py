@@ -21,7 +21,8 @@ RESAMPLES = 10_000
 START, END = "<!-- results start -->", "<!-- results end -->"
 
 # Rows of the tables: (label, method, shield, front_brake).
-ROWS = [("Rule-based (IDM and MOBIL)", "rules", 0, 0)]
+ROWS = [("Rule-based (IDM and MOBIL)", "rules", 0, 0),
+        ("Rule-based, brakes at most 4 m/s²", "rules_limited", 0, 0)]
 ROWS += [(f"Penalty {p}", f"penalty_{p}", 0, 0)
          for p in (1, 3, 5, 10, 30, 100)]
 ROWS += [("Constraint, target 10", "lagrangian_10", 0, 0),
@@ -217,6 +218,10 @@ def condition_table(data):
     for label, *form in ROWS:
         row = [label]
         for condition, _ in CONDITIONS:
+            # The rule-based drivers read the true state: no noisy runs.
+            if condition == "noisy" and form[0].startswith("rules"):
+                row.append("n/a")
+                continue
             c = cell(data, condition, *form)
             row.append(f"{number(c['collisions_per_100_km'].mean())} / "
                        f"{c['mean_speed_m_s'].mean():.1f}")
@@ -263,6 +268,8 @@ def plot_trade_off(data):
     fig, axes = plt.subplots(2, 3, figsize=(10, 6.4))
     for ax, (condition, title) in zip(axes.flat, CONDITIONS, strict=True):
         for label, colour, marker, points in CURVES:
+            if condition == "noisy" and label == "Rule-based":
+                continue
             cells = [cell(data, condition, *form) for form, _ in points]
             x = np.array([c["collisions_per_100_km"].mean() for c in cells])
             y = np.array([c["mean_speed_m_s"].mean() for c in cells])
@@ -350,7 +357,9 @@ def main():
         "### Training density\n\nMeans over five training seeds, 2,000 "
         "episodes per row, 95 % bootstrap intervals over seeds in brackets.",
         main_table(data),
-        "### Other traffic\n\nCollisions per 100 km / mean speed in m/s.",
+        "### Other traffic\n\nCollisions per 100 km / mean speed in m/s. The "
+        "rule-based drivers read the true state, so noise does not apply to "
+        "them.",
         condition_table(data),
         "### In highway-env\n\nTraining density, no retraining, 200 "
         "episodes per row. The ring columns are from the tables above.",

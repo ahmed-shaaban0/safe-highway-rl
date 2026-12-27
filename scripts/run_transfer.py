@@ -42,7 +42,7 @@ def run(job):
     rules = method == "rules"
     if rules:
         tuned = json.loads((RESULTS / "rules_tuning.json").read_text())
-        AGENT_DRIVER["headway"] = tuned["chosen"]["headway"]
+        AGENT_DRIVER["headway"] = tuned["rules"]["chosen"]["headway"]
     else:
         policy = Policy.load(RESULTS / "policies" / f"{method}_s{seed}.npz")
     # The same traffic for every method.

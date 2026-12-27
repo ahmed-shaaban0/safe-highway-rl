@@ -11,7 +11,7 @@ A driving policy trained with reinforcement learning learns to go fast, and some
 - **A very large crash penalty was faster than the shield, but not as safe.** At training density, penalty 100 drove at 23.9 m/s with 0.8 collisions per 100 km, the shield used in training at 23.2 m/s with none.
 - **The shield kept its safety in denser and aggressive traffic.** It had no collision at any density. At twice the training density, the penalties of 10 and more had 7 to 67 collisions per 100 km and the constraints 16 to 100.
 - **Noise breaks the shield's guarantee.** With noisy gaps and speeds it had 0.4 collisions per 100 km, and 2.3 with its least cautious setting.
-- **A tuned rule-based driver was hard to beat.** At 24.3 m/s it was as fast as the penalty policies with few collisions, and it had no collision on the ring road.
+- **A tuned rule-based driver was hard to beat on the ring road, not outside it.** It drove at 24.4 m/s without a collision, but had 10.8 collisions per 100 km in highway-env. It reads the true state.
 
 ![Speed against collision rate, one curve per method, in six traffic conditions](docs/trade_off.png)
 
@@ -27,7 +27,8 @@ Means over five training seeds, 2,000 episodes per row, 95 % bootstrap intervals
 
 | Method | Collisions per 100 km | Mean speed (m/s) | Time below 1 s headway |
 |---|---|---|---|
-| Rule-based (IDM and MOBIL) | 0 (0 to 0) | 24.3 (24.3 to 24.3) | 72 % |
+| Rule-based (IDM and MOBIL) | 0 (0 to 0) | 24.4 (24.4 to 24.5) | 78 % |
+| Rule-based, brakes at most 4 m/s² | 0 (0 to 0) | 24.4 (24.4 to 24.5) | 78 % |
 | Penalty 1 | 515 (491 to 541) | 31.6 (31.4 to 31.8) | 60 % |
 | Penalty 3 | 183 (176 to 190) | 27.9 (27.6 to 28.2) | 69 % |
 | Penalty 5 | 23.0 (15.9 to 29.5) | 25.2 (24.8 to 25.6) | 81 % |
@@ -46,11 +47,12 @@ Means over five training seeds, 2,000 episodes per row, 95 % bootstrap intervals
 
 ### Other traffic
 
-Collisions per 100 km / mean speed in m/s.
+Collisions per 100 km / mean speed in m/s. The rule-based drivers read the true state, so noise does not apply to them.
 
 | Method | 0.5 x density | training | 1.5 x density | 2 x density | aggressive | noisy |
 |---|---|---|---|---|---|---|
-| Rule-based (IDM and MOBIL) | 0 / 29.3 | 0 / 24.3 | 0 / 20.2 | 0 / 16.4 | 0 / 26.9 | 0 / 24.3 |
+| Rule-based (IDM and MOBIL) | 0 / 29.6 | 0 / 24.4 | 0 / 20.3 | 0 / 16.5 | 0 / 27.2 | n/a |
+| Rule-based, brakes at most 4 m/s² | 0 / 29.6 | 0 / 24.4 | 0 / 20.3 | 0 / 16.5 | 0 / 27.2 | n/a |
 | Penalty 1 | 96.2 / 34.7 | 515 / 31.6 | 993 / 25.5 | 1469 / 20.4 | 356 / 33.5 | 517 / 31.6 |
 | Penalty 3 | 42.3 / 33.7 | 183 / 27.9 | 377 / 22.7 | 728 / 18.4 | 146 / 30.4 | 187 / 27.8 |
 | Penalty 5 | 10.2 / 31.7 | 23.0 / 25.2 | 38.9 / 20.7 | 125 / 16.8 | 27.8 / 27.7 | 37.3 / 25.3 |
@@ -73,7 +75,7 @@ Training density, no retraining, 200 episodes per row. The ring columns are from
 
 | Method | Collisions per 100 km, ring | Collisions per 100 km, highway-env | Speed, ring | Speed, highway-env | Crashes in highway-env |
 |---|---|---|---|---|---|
-| Rule-based (IDM and MOBIL) | 0 | 0 (0 to 0) | 24.3 | 23.7 | 0 in 284 km |
+| Rule-based (IDM and MOBIL) | 0 | 10.8 (6.2 to 15.5) | 24.4 | 24.3 | 28 in 266 km |
 | Penalty 10 | 5.5 | 6.1 (3.7 to 9.3) | 24.3 | 23.2 | 16 in 266 km |
 | Penalty 30 | 1.6 | 2.3 (0.4 to 4.2) | 24.2 | 23.1 | 6 in 272 km |
 | Penalty 100 | 0.8 | 0 (0 to 0) | 23.9 | 22.9 | 0 in 275 km |
@@ -149,7 +151,7 @@ Random actions crash often, so more time goes into starting new episodes.
 
 PPO with a 2 x 128 tanh network, written in NumPy (`highway/ppo.py`). Each method is trained with 5 seeds for 6 million decisions (about 830 hours of driving) at training density.
 
-- **Rule-based:** IDM and MOBIL. Its time headway and politeness are tuned on development traffic (`results/rules_tuning.json`): the fastest setting without a collision has a headway of 0.5 s.
+- **Rule-based:** IDM and MOBIL. Its time headway and politeness are tuned on development traffic (`results/rules_tuning.json`): the fastest setting without a collision has a headway of 0.25 s.
 - **Crash penalty** of 1, 3, 5, 10, 30 or 100. One second of driving at top speed is worth 2.
 - **Constraint** (PPO-Lagrangian): at most 0.5, 2 or 10 collisions per 100 km. The price of a crash is learned.
 - **Shield** (`highway/shield.py`): an action is allowed only if the RSS distances hold after it. It sees what the policy sees. By default it assumes that a car ahead brakes at most at 8 m/s² and that a car behind brakes at least at 4 m/s².

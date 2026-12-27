@@ -100,10 +100,11 @@ def run(job):
     condition, method, shield, front_brake, seed = job
     env = VecHighway(N_ENVS, seed=SEED, first_env=seed * N_ENVS,
                      **CONDITIONS[condition])
-    if method == "rules":
-        tuned = json.loads((RESULTS / "rules_tuning.json").read_text())
+    if method.startswith("rules"):
+        tuned = json.loads((RESULTS / "rules_tuning.json").read_text())[method]
         AGENT_DRIVER.update(headway=tuned["chosen"]["headway"],
                             polite=tuned["chosen"]["politeness"])
+        env.rule_brake = tuned["max_braking_m_s2"]
         totals = drive(env, None, True)
     else:
         path = RESULTS / "policies" / f"{method}_s{seed}.npz"
@@ -114,14 +115,16 @@ def run(job):
 def all_jobs():
     methods = sorted({p.stem.rsplit("_s", 1)[0]
                       for p in (RESULTS / "policies").glob("*.npz")})
-    forms = [("rules", 0, 0.0)]
+    forms = [("rules", 0, 0.0), ("rules_limited", 0, 0.0)]
     for method in methods:
         if method.startswith("shield"):
             forms += [(method, 1, brake) for brake in (8.0, *FRONT_BRAKES)]
         else:
             forms += [(method, 0, 0.0), (method, 1, 8.0)]
+    # The rule-based drivers read the true state, so noise cannot reach them.
     return [(c, *form, seed) for c in CONDITIONS for form in forms
-            for seed in SEEDS]
+            for seed in SEEDS
+            if not (c == "noisy" and form[0].startswith("rules"))]
 
 
 def main():

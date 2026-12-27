@@ -6,7 +6,14 @@ from enum import IntEnum
 import numpy as np
 
 from highway import physics
-from highway.physics import CAR_LENGTH, DT, JAM_GAP, SUBSTEPS, V_MAX
+from highway.physics import (
+    CAR_LENGTH,
+    DT,
+    HARD_BRAKE,
+    JAM_GAP,
+    SUBSTEPS,
+    V_MAX,
+)
 
 VIEW = 100.0  # gaps in the observation are clipped here, m
 SPEED_SCALE = 20.0  # relative speeds are divided by this, m/s
@@ -70,7 +77,8 @@ class VecHighway:
 
     def __init__(self, n_envs=1, traffic=Traffic(), seed=0, first_env=0,
                  episode_s=60.0, warmup_s=10.0, crash_penalty=1.0,
-                 lane_change_cost=0.05, gap_noise=0.0, speed_noise=0.0):
+                 lane_change_cost=0.05, gap_noise=0.0, speed_noise=0.0,
+                 rule_brake=HARD_BRAKE):
         cars = traffic.cars
         spacing = traffic.length * traffic.lanes / max(cars, 1)
         if spacing < 2 * (CAR_LENGTH + JAM_GAP):
@@ -85,6 +93,7 @@ class VecHighway:
         self.lane_change_cost = lane_change_cost
         self.gap_noise = gap_noise
         self.speed_noise = speed_noise
+        self.rule_brake = rule_brake  # hardest braking of a rule-based agent
         self.obs_size = 2 + traffic.lanes + 4 * traffic.lanes
 
         shape = (n_envs, cars)
@@ -163,7 +172,7 @@ class VecHighway:
     def _run(self, actions, envs, rule_agent, agent_changes):
         physics.step_envs(self.cars, actions, envs, self.traffic.length,
                           self.traffic.lanes, SUBSTEPS, rule_agent,
-                          agent_changes, self._out)
+                          agent_changes, self.rule_brake, self._out)
 
     def _start(self, envs):
         """Place new traffic in the listed environments and let it settle."""
@@ -173,9 +182,12 @@ class VecHighway:
             if self.gap_noise or self.speed_noise:
                 self._noise_rng[i] = np.random.default_rng((*key, 1))
         self.steps[envs] = 0
+        # The warm-up uses full braking, so traffic does not depend on it.
+        brake, self.rule_brake = self.rule_brake, HARD_BRAKE
         actions = np.zeros(self.n_envs, np.int64)
         for _ in range(self.warmup_steps):
             self._run(actions, envs, True, True)
+        self.rule_brake = brake
 
     def _place(self, e, rng):
         """Spread the cars evenly over the lanes with some random offsets."""

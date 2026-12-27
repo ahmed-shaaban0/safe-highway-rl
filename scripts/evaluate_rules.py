@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from highway import Traffic, VecHighway  # noqa: E402
+from highway.physics import HARD_BRAKE  # noqa: E402
 from highway.sim import AGENT_DRIVER  # noqa: E402
 
 N_ENVS = 200
@@ -17,9 +18,9 @@ ROUNDS = 10  # episodes per environment
 SEED = 1000  # development traffic, not used for the final evaluation
 
 
-def evaluate(lane_changes):
+def evaluate(lane_changes, brake=HARD_BRAKE):
     """Drive N_ENVS * ROUNDS episodes and pool their totals."""
-    env = VecHighway(N_ENVS, Traffic(), seed=SEED)
+    env = VecHighway(N_ENVS, Traffic(), seed=SEED, rule_brake=brake)
     env.reset()
     totals = dict.fromkeys(
         ("distance", "time", "close_time", "lane_change", "crash",

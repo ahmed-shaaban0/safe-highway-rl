@@ -73,3 +73,17 @@ Observations and open problems:
 - The constraint with target 0.5 ends at about 2 on test traffic.
 - `results/learning.json` is the development evaluation of milestone 2 and covers the first 35 policies only.
 - The README numbers in the text are copied from the generated tables; milestone 4 still needs the script that checks them.
+
+## 2026-12-27: repairs to the rule-based baseline
+
+Found:
+- The rule-based driver reads the true state, so its "noisy" rows were copies of the training rows. They are now marked as not applicable.
+- It may brake at 8 m/s², the learned drivers at 4 m/s². Added a second rule-based driver limited to 4 m/s² (`rules_limited`).
+- The tuning grid ended at the chosen headway. Extended to 0.25 to 2.5 s, on development traffic only.
+
+Main numbers:
+- The new choice is a headway of 0.25 s (before: 0.5 s), again at the edge of the grid. On test traffic at training density: 24.4 m/s without a collision (before: 24.3).
+- The 4 m/s² limit changes nothing to the printed digits: this driver rarely brakes hard.
+- In highway-env the new setting had 28 crashes in 266 km (10.8 per 100 km). With 0.5 s it had none. A very short headway tuned in one simulator does not carry over.
+
+The hypotheses do not use the rule-based rows.

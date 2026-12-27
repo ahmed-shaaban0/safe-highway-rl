@@ -163,3 +163,13 @@ def test_rule_driver_can_be_kept_in_its_lane():
         *_, info = env.step_rules(lane_changes=False)
         assert not info["lane_change"].any()
     np.testing.assert_array_equal(env.cars.lane[:, 0], lanes)
+
+
+def test_rule_based_agent_keeps_its_braking_limit():
+    env = VecHighway(n_envs=4, seed=3, rule_brake=1.0)
+    env.reset()
+    for _ in range(40):
+        before = env.cars.v[:, 0].copy()
+        _, _, terminated, truncated, info = env.step_rules()
+        running = ~(terminated | truncated)
+        assert np.all((before - info["speed"])[running] <= 0.5 + 1e-9)
