@@ -87,3 +87,18 @@ Main numbers:
 - In highway-env the new setting had 28 crashes in 266 km (10.8 per 100 km). With 0.5 s it had none. A very short headway tuned in one simulator does not carry over.
 
 The hypotheses do not use the rule-based rows.
+
+## 2026-12-27: report and final README (milestone 4)
+
+Done:
+- Four-page report (`paper/report.typ`, `paper/report.pdf`), built by `scripts/report.py`. It reads every result from `results/report_numbers.json`.
+- Final README.
+- `scripts/check_numbers.py` checks the README and the report against the result files. It runs with the tests.
+- Figures redrawn at a size that stays readable in the report.
+
+Main numbers (training density): shield in training 0 collisions at 23.2 m/s, penalty 100 0.8 at 23.9 m/s, rule-based 0 at 24.4 m/s. At twice the density: shield 0, penalty 100 7.1. H1 wrong, H2 partly, H3 supported.
+
+What the project does not answer:
+- A shield with a margin for measurement errors.
+- Penalty and constraint policies trained on mixed densities.
+- A tuned constraint; with target 0.5 it did not reach its target.
