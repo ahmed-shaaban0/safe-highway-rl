@@ -189,8 +189,8 @@ test traffic. H1 compares the shield used in training with every penalty
 setting whose collision rate at training density is at most one per 100 km
 above the shield's: supported if the shield is faster than each, wrong if one
 is faster than the shield. H2 takes, for penalties of 10 and more and each
-constraint, the increase in collision rate from training density to 1.5 and 2
-times it, minus the shield's increase: supported if every interval is above
+constraint, the increase in collision rate from training density to one and a half and
+twice that, minus the shield's increase: supported if every interval is above
 zero, wrong if none is, otherwise partly. H3 compares, for penalty 1, the
 shield added at test time with the shield used in training: it must be within
 one collision per 100 km and slower.
@@ -216,9 +216,9 @@ actions into commands and builds the observation.
 
 @main and @trade show the trade-off. A small penalty buys speed with crashes:
 penalty 1 reaches #v("speed.p1.density_1") m/s with #v("rate.p1.density_1")
-collisions per 100 km. Raising it to 10 brings the rate to
-#v("rate.p10.density_1") at #v("speed.p10.density_1") m/s, and to 100 brings
-it to #v("rate.p100.density_1") at #v("speed.p100.density_1") m/s. Past 10,
+collisions per 100 km. Penalty 10 brings the rate to
+#v("rate.p10.density_1") at #v("speed.p10.density_1") m/s, and penalty 100 brings
+it to #v("rate.p100.density_1") at #v("speed.p100.density_1") m/s. Past penalty 10,
 safety improves at little cost in speed.
 
 The constraint helped only at its loose target. With target 10 it reached
@@ -315,7 +315,7 @@ tuned again for highway-env.
 = Hypotheses
 
 *H1: #v("H1.verdict").* The only penalty setting within reach of the shield's
-collision rate is 100, and it is #v("H1.faster") m/s faster than the shield
+collision rate is penalty 100, and it is #v("H1.faster") m/s faster than the shield
 (interval #v("H1.faster_ci")). Two things limit this finding. The rates are
 close but not equal: the penalty policy still crashes and the shield did not.
 And the verdict depends on what the shield assumes. With a car ahead braking
@@ -326,7 +326,7 @@ noise. That setting was not part of the decision rule.
 
 *H2: #v("H2.verdict").* The shield's collision rate did not rise at all.
 #v("H2.above") of #v("H2.total") increases are clearly above it. The exception
-is the constraint with target 0.5 at 1.5 times the density, with
+is the constraint with target 0.5 at one and a half times the density, with
 #v("H2.weak") more collisions per 100 km (interval #v("H2.weak_ci")).
 
 *H3: #v("H3.verdict").* Neither form of the shield had a collision, and the

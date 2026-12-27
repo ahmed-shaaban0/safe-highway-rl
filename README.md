@@ -4,18 +4,18 @@ Penalties, constraints and shields for reinforcement learning in traffic.
 
 A driving policy trained with reinforcement learning learns to go fast, and sometimes it crashes. This project compares three ways to make it safer: a larger crash penalty, a constraint on the crash rate, and a rule-based shield that blocks unsafe actions. It measures how much speed each one gives up for the same safety, and which one still works when traffic is denser or more aggressive than in training.
 
-**Status:** the experiments are finished; the report is not written yet. The question, hypotheses, methods and milestones are in [docs/plan.md](docs/plan.md).
+The full account is in the [report](paper/report.pdf).
 
 ## Main result
 
 - **A very large crash penalty was faster than the shield, but not as safe.** At training density, penalty 100 drove at 23.9 m/s with 0.8 collisions per 100 km, the shield used in training at 23.2 m/s with none.
-- **The shield kept its safety in denser and aggressive traffic.** It had no collision at any density. At twice the training density, the penalties of 10 and more had 7 to 67 collisions per 100 km and the constraints 16 to 100.
+- **The shield kept its safety in denser and aggressive traffic.** It had no collision at any density. At twice the training density, the penalties of 10 and more had 7.1 to 66.9 collisions per 100 km and the constraints 16.0 to 100.
 - **Noise breaks the shield's guarantee.** With noisy gaps and speeds it had 0.4 collisions per 100 km, and 2.3 with its least cautious setting.
 - **A tuned rule-based driver was hard to beat on the ring road, not outside it.** It drove at 24.4 m/s without a collision, but had 10.8 collisions per 100 km in highway-env. It reads the true state.
 
 ![Speed against collision rate, one curve per method, in six traffic conditions](docs/trade_off.png)
 
-Each point is one setting; the numbers in the training panel are the penalty, the constraint target, or the braking the shield assumes. Bars are 95 % bootstrap intervals over five training seeds. The collision axis is linear below 1.
+Each point is one setting; the numbers in the training panel are the penalty, the constraint target, or the braking the shield assumes. Bars are 95 % bootstrap intervals over training seeds. The collision axis is linear below 1.
 
 ## Results
 
@@ -101,84 +101,61 @@ The verdict on H1 depends on the shield's assumptions. If it assumes that a car 
 
 ![Collision rate against traffic density](docs/density.png)
 
-## Limits
-
-- "No collision" means none in about 2,800 km per row. It is not a proof: the shield failed under noise, and a car that cuts in can break its assumptions.
-- The penalty and constraint rows are not at exactly the same collision rates as the shield, which has none.
-- The shield was trained with one penalty (1) and one assumption; the other settings were only applied at test time.
-- PPO settings were not tuned for any method. The constraint with target 0.5 did not reach its target.
-- The shield blocks the policy's preferred action in about 70 to 80 % of decisions at training density, so much of the shielded driving is the shield's.
-- highway-env is run at training density only, on a straight road, with its own car settings. The observation is built by `highway/transfer.py`.
-- Highway driving only, with perfect lane keeping.
+## How it works
 
 ![Rule-based traffic around the agent](docs/traffic.gif)
 
 The agent (orange) here drives by the same rules as the other cars.
 
-## Simulator
+**Simulator** (`highway/sim.py`, compiled with numba):
 
-- A three-lane ring road of 1 km. Training density is 15 cars per km and lane.
+- A 3-lane ring road of 1 km. Training density is 15 cars per km and lane.
 - Other cars follow the Intelligent Driver Model and change lanes with MOBIL. Each driver has its own desired speed, time headway and politeness.
-- The agent has five actions: slower (-4 m/s²), keep, faster (+2 m/s²), left and right. It decides twice per second. Its top speed is 35 m/s.
-- A lane change takes 1.5 s. The car occupies both lanes meanwhile and brakes for the leader in either one.
-- The observation has 17 values: own speed, lane, lane change progress, and for each lane the gap and relative speed of the nearest car ahead and behind.
-- The reward is the mean speed divided by 35 m/s, minus 0.05 for starting a lane change, minus the crash penalty.
-- An episode lasts 60 s. Before it starts, the traffic runs for 10 s to settle.
-- The physics is compiled with numba. Many roads are stepped together on one core.
+- The agent has five actions: slower (-4 m/s²), keep, faster (+2 m/s²), left and right. It decides 2 times per second. Its top speed is 35 m/s.
+- It sees 17 values: own speed, lane, lane change progress, and for each lane the gap and relative speed of the nearest car ahead and behind, up to 100 m.
 
-```python
-from highway import Action, VecHighway
+**Drivers:**
 
-env = VecHighway(n_envs=8, seed=0)
-obs = env.reset()
-obs, reward, terminated, truncated, info = env.step([Action.KEEP] * 8)
-```
-
-## Speed
-
-Decisions per second on one core of a cloud machine (Intel Xeon), restarts included. From `results/speed.json`.
-
-| Cars per km and lane | Cars | Agent keeps its speed | Random actions |
-|---|---|---|---|
-| 7.5 | 22 | 81,701 | 66,900 |
-| 15 (training) | 45 | 38,371 | 33,254 |
-| 22.5 | 68 | 29,983 | 20,812 |
-| 30 | 90 | 24,031 | 15,320 |
-
-Random actions crash often, so more time goes into starting new episodes.
-
-## Methods
-
-PPO with a 2 x 128 tanh network, written in NumPy (`highway/ppo.py`). Each method is trained with 5 seeds for 6 million decisions (about 830 hours of driving) at training density.
-
-- **Rule-based:** IDM and MOBIL. Its time headway and politeness are tuned on development traffic (`results/rules_tuning.json`): the fastest setting without a collision has a headway of 0.25 s.
-- **Crash penalty** of 1, 3, 5, 10, 30 or 100. One second of driving at top speed is worth 2.
+- **Rule-based:** IDM and MOBIL with a headway of 0.25 s, tuned on development traffic. A second version brakes at most as hard as the learned drivers.
+- **Crash penalty:** PPO (`highway/ppo.py`, NumPy) with a penalty of 1, 3, 5, 10, 30 or 100. One second at top speed is worth 2.
 - **Constraint** (PPO-Lagrangian): at most 0.5, 2 or 10 collisions per 100 km. The price of a crash is learned.
 - **Shield** (`highway/shield.py`): an action is allowed only if the RSS distances hold after it. It sees what the policy sees. By default it assumes that a car ahead brakes at most at 8 m/s² and that a car behind brakes at least at 4 m/s².
 
-A crash costs its penalty and nothing else: the value of the next episode is added to it, so ending an episode early is not a second punishment.
-
-The policies take their most likely action in the evaluation. Traffic is the training density, 0.5, 1.5 and 2 times it, aggressive drivers (headway 0.5 to 1 s, harder braking), and noisy observations (2 m on gaps, 1 m/s on speeds). Test traffic uses seeds that were not used before. All totals are in `results/experiments.csv`, `results/transfer.csv` and `results/summary.csv`, which also has lane changes and how often the shield steps in.
+Each learned method is trained with 5 seeds for 6 million decisions at training density. Evaluation uses test traffic: the training density, 0.5, 1.5 and 2 times it, aggressive drivers, and noisy observations. The best settings also drive, without retraining, in [highway-env](https://github.com/Farama-Foundation/HighwayEnv).
 
 ![Learning curves](docs/learning_curves.png)
 
-Curves are means over 5 seeds of the training data, smoothed; the bands span the seeds.
+Learning curves, means over seeds of the training data, smoothed; the bands span the seeds.
+
+**Speed** of the simulator, decisions per second on one CPU core at training density: 38,371 when the agent keeps its speed, 33,254 with random actions.
 
 ## Run it
 
-Python 3.10 or newer. Times are for 4 CPU cores.
+Python 3.10 or newer.
 
 ```
 pip install -r requirements.txt
 pytest
-python scripts/train.py             # about an hour
+python scripts/train.py             # the longest step
 python scripts/tune_rules.py
-python scripts/run_experiments.py   # about 10 minutes
-python scripts/run_transfer.py      # about 40 minutes
+python scripts/run_experiments.py
+python scripts/run_transfer.py
 python scripts/analyse.py           # tables, figures, hypotheses
+python scripts/report.py            # paper/report.pdf
+python scripts/check_numbers.py     # numbers in the texts against the results
 ```
 
 The first run compiles the physics, which takes some seconds. The trained policies are in `results/policies/`; `train.py` skips the ones that are there, and the two evaluation scripts skip the rows already in their result files (delete those to run again). Other scripts: `evaluate_rules.py`, `evaluate_policies.py`, `plot_curves.py`, `benchmark.py`, `animate.py`.
+
+## Limits
+
+- Highway driving only, with perfect lane keeping and two textbook driver models.
+- "No collision" means none in 2,742 to 2,913 km per row. It is not a proof: the shield failed under noise, and a car that cuts in can break its assumptions.
+- The penalty and constraint rows are not at exactly the same collision rates as the shield, which has none.
+- The shield was trained with one penalty (1) and one assumption; the other settings were only applied at test time.
+- PPO settings were not tuned for any method. The constraint with target 0.5 did not reach its target.
+- The shield blocks the policy's preferred action in 71 to 80 % of decisions at training density, so much of the shielded driving is the shield's.
+- highway-env is run at training density only, on a straight road, with its own car settings. The observation is built by `highway/transfer.py`.
 
 ## License
 

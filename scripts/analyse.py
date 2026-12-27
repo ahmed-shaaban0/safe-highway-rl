@@ -341,6 +341,23 @@ def plot_density(data):
     plt.close(fig)
 
 
+def results_block(data, transfer):
+    """The tables of README.md, between the two markers."""
+    return "\n\n".join([
+        START,
+        "### Training density\n\nMeans over five training seeds, 2,000 "
+        "episodes per row, 95 % bootstrap intervals over seeds in brackets.",
+        main_table(data),
+        "### Other traffic\n\nCollisions per 100 km / mean speed in m/s. The "
+        "rule-based drivers read the true state, so noise does not apply to "
+        "them.",
+        condition_table(data),
+        "### In highway-env\n\nTraining density, no retraining, 200 "
+        "episodes per row. The ring columns are from the tables above.",
+        transfer_table(data, transfer),
+        END])
+
+
 def main():
     data = per_seed(read(RESULTS / "experiments.csv"),
                     ("condition", "method", "shield", "front_brake"))
@@ -354,19 +371,7 @@ def main():
     plot_trade_off(data)
     plot_density(data)
 
-    text = "\n\n".join([
-        START,
-        "### Training density\n\nMeans over five training seeds, 2,000 "
-        "episodes per row, 95 % bootstrap intervals over seeds in brackets.",
-        main_table(data),
-        "### Other traffic\n\nCollisions per 100 km / mean speed in m/s. The "
-        "rule-based drivers read the true state, so noise does not apply to "
-        "them.",
-        condition_table(data),
-        "### In highway-env\n\nTraining density, no retraining, 200 "
-        "episodes per row. The ring columns are from the tables above.",
-        transfer_table(data, transfer),
-        END])
+    text = results_block(data, transfer)
     readme = (ROOT / "README.md").read_text()
     before, after = readme.split(START)[0], readme.split(END)[1]
     (ROOT / "README.md").write_text(before + text + after)
