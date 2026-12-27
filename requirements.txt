@@ -5,3 +5,5 @@ matplotlib>=3.8
 pytest>=8
 ruff>=0.6
 highway-env>=1.10
+typst>=0.15
+pypdfium2>=5

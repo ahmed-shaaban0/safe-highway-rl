@@ -256,16 +256,16 @@ def style():
         "axes.grid": True, "grid.color": "#e5e5e5", "grid.linewidth": 0.6})
 
 
-def rate_axis(axis, set_scale, set_ticks, set_limits, top):
+def rate_axis(set_scale, set_ticks, set_limits, top, headroom=2):
     """Linear below 1 so that zero collisions can be shown."""
     set_scale("symlog", linthresh=1.0)
     ticks = [t for t in (0, 1, 10, 100, 1000) if t <= top]
     set_ticks(ticks, [str(t) for t in ticks])
-    set_limits(-0.4, top * 2)
+    set_limits(-0.4, top * headroom)
 
 
 def plot_trade_off(data):
-    fig, axes = plt.subplots(2, 3, figsize=(10, 6.4))
+    fig, axes = plt.subplots(2, 3, figsize=(8.4, 5.4))
     for ax, (condition, title) in zip(axes.flat, CONDITIONS, strict=True):
         for label, colour, marker, points in CURVES:
             if condition == "noisy" and label == "Rule-based":
@@ -285,12 +285,14 @@ def plot_trade_off(data):
             if condition == "density_1" and label != "Rule-based":
                 for (_, text), px, py in zip(points, x, y, strict=True):
                     side = (5, -3) if label == "Shield" else (0, 5)
+                    if label == "Crash penalty":
+                        side = (-10, 2)
                     if label == "Constraint":
-                        side = (0, -11)
+                        side = (2, -11)
                     ax.annotate(text, (px, py), textcoords="offset points",
                                 xytext=side, fontsize=7, color="#333333")
         ax.set_title(title, fontsize=10)
-        rate_axis(ax.xaxis, ax.set_xscale, ax.set_xticks, ax.set_xlim, 1000)
+        rate_axis(ax.set_xscale, ax.set_xticks, ax.set_xlim, 1000)
     for ax in axes[1]:
         ax.set_xlabel("Collisions per 100 km")
     for ax in axes[:, 0]:
@@ -316,7 +318,7 @@ def plot_density(data):
     ]
     x = (7.5, 15, 22.5, 30)
     names = ("density_0.5", "density_1", "density_1.5", "density_2")
-    fig, axes = plt.subplots(1, 3, figsize=(10, 3.4), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(8.4, 2.8), sharey=True)
     for ax, (title, methods) in zip(axes, groups, strict=True):
         for method, shield, brake, label, colour in methods:
             cells = [cell(data, n, method, shield, brake) for n in names]
@@ -331,8 +333,8 @@ def plot_density(data):
         ax.set_xticks(x, ["7.5", "15\n(training)", "22.5", "30"])
         ax.set_xlabel("Cars per km and lane")
         ax.legend(frameon=False, fontsize=8, loc="upper left")
-    rate_axis(axes[0].yaxis, axes[0].set_yscale, axes[0].set_yticks,
-              axes[0].set_ylim, 1000)
+    rate_axis(axes[0].set_yscale, axes[0].set_yticks, axes[0].set_ylim, 1000,
+              headroom=40)
     axes[0].set_ylabel("Collisions per 100 km")
     fig.tight_layout()
     fig.savefig(ROOT / "docs" / "density.png", dpi=170)
