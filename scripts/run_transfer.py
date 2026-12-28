@@ -19,7 +19,6 @@ sys.path.insert(0, str(ROOT))
 
 from highway.ppo import Policy  # noqa: E402
 from highway.shield import allowed_actions  # noqa: E402
-from highway.sim import AGENT_DRIVER  # noqa: E402
 from highway.transfer import HighwayEnvRoad  # noqa: E402
 
 SEED = 3000  # traffic seeds of the transfer test
@@ -42,14 +41,14 @@ def run(job):
     rules = method == "rules"
     if rules:
         tuned = json.loads((RESULTS / "rules_tuning.json").read_text())
-        AGENT_DRIVER["headway"] = tuned["rules"]["chosen"]["headway"]
+        headway = tuned["rules"]["chosen"]["headway"]
     else:
         policy = Policy.load(RESULTS / "policies" / f"{method}_s{seed}.npz")
     # The same traffic for every method.
     road = HighwayEnvRoad((SEED, seed, episode), rules=rules)
     if rules:
         # highway-env's own IDM and MOBIL drive the agent, at its top speed.
-        road.agent.TIME_WANTED = AGENT_DRIVER["headway"]
+        road.agent.TIME_WANTED = headway
     totals = dict.fromkeys(FIELDS, 0.0)
     done = False
     while not done:

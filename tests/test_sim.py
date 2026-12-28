@@ -5,6 +5,7 @@ import pytest
 
 from highway import Action, Crash, Traffic, VecHighway
 from highway.physics import V_MAX
+from highway.sim import AGENT_DRIVER
 from tests.scenes import hold, scene
 
 
@@ -173,3 +174,25 @@ def test_rule_based_agent_keeps_its_braking_limit():
         _, _, terminated, truncated, info = env.step_rules()
         running = ~(terminated | truncated)
         assert np.all((before - info["speed"])[running] <= 0.5 + 1e-9)
+
+
+def test_every_method_starts_in_the_same_state():
+    plain = VecHighway(n_envs=4, seed=5)
+    tuned = VecHighway(n_envs=4, seed=5, rule_brake=4.0,
+                       rule_driver={"headway": 0.25, "polite": 0.0})
+    assert np.array_equal(plain.reset(), tuned.reset())
+    for name in ("x", "v", "lane"):
+        assert np.array_equal(getattr(plain.cars, name),
+                              getattr(tuned.cars, name))
+    # The settings hold for the agent alone, and again after a restart.
+    for _ in range(121):
+        tuned.step_rules()
+    assert (tuned.episode > 0).all()
+    assert (tuned.cars.headway[:, 0] == 0.25).all()
+    assert (tuned.cars.headway[:, 1:] > 0.25).all()
+    assert (plain.cars.headway[:, 0] == AGENT_DRIVER["headway"]).all()
+
+
+def test_the_default_driver_cannot_be_changed():
+    with pytest.raises(TypeError):
+        AGENT_DRIVER["headway"] = 0.25

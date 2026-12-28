@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from enum import IntEnum
+from types import MappingProxyType
 
 import numpy as np
 
@@ -60,9 +61,11 @@ class Traffic:
 AGGRESSIVE = Traffic(headway=(0.5, 1.0), accel=(2.0, 3.0), brake=(3.0, 5.0),
                      politeness=(0.0, 0.1))
 
-# Driver used for the agent when the rules drive it.
-AGENT_DRIVER = {"v0": V_MAX, "headway": 1.5, "accel": 1.5, "brake": 2.0,
-                "polite": 0.25}
+# Driver of the agent in the warm-up, the same for every method, and when the
+# rules drive it without other settings. Read-only, so that no script can
+# change where the episodes of other methods start.
+AGENT_DRIVER = MappingProxyType(
+    {"v0": V_MAX, "headway": 1.5, "accel": 1.5, "brake": 2.0, "polite": 0.25})
 
 
 class VecHighway:
@@ -78,7 +81,7 @@ class VecHighway:
     def __init__(self, n_envs=1, traffic=Traffic(), seed=0, first_env=0,
                  episode_s=60.0, warmup_s=10.0, crash_penalty=1.0,
                  lane_change_cost=0.05, gap_noise=0.0, speed_noise=0.0,
-                 rule_brake=HARD_BRAKE):
+                 rule_brake=HARD_BRAKE, rule_driver=None):
         cars = traffic.cars
         spacing = traffic.length * traffic.lanes / max(cars, 1)
         if spacing < 2 * (CAR_LENGTH + JAM_GAP):
@@ -94,6 +97,7 @@ class VecHighway:
         self.gap_noise = gap_noise
         self.speed_noise = speed_noise
         self.rule_brake = rule_brake  # hardest braking of a rule-based agent
+        self.rule_driver = dict(rule_driver or {})  # its own settings, if any
         self.obs_size = 2 + traffic.lanes + 4 * traffic.lanes
 
         shape = (n_envs, cars)
@@ -182,12 +186,15 @@ class VecHighway:
             if self.gap_noise or self.speed_noise:
                 self._noise_rng[i] = np.random.default_rng((*key, 1))
         self.steps[envs] = 0
-        # The warm-up uses full braking, so traffic does not depend on it.
+        # The warm-up uses full braking and AGENT_DRIVER, so that every method
+        # starts in the same traffic and at the same place.
         brake, self.rule_brake = self.rule_brake, HARD_BRAKE
         actions = np.zeros(self.n_envs, np.int64)
         for _ in range(self.warmup_steps):
             self._run(actions, envs, True, True)
         self.rule_brake = brake
+        for name, value in self.rule_driver.items():
+            getattr(self.cars, name)[envs, 0] = value
 
     def _place(self, e, rng):
         """Spread the cars evenly over the lanes with some random offsets."""

@@ -5,8 +5,8 @@ there already are not run again, so an interrupted job resumes.
 
 A run is one trained policy (one training seed) in one condition: 400
 episodes, so five seeds give 2,000 per method and condition. The traffic of
-a seed is the same for every method. The policies take their most likely
-action.
+a seed and the place where the agent starts are the same for every method.
+The policies take their most likely action.
 """
 
 import csv
@@ -27,7 +27,7 @@ import numpy as np  # noqa: E402
 from highway import Traffic, VecHighway  # noqa: E402
 from highway.ppo import Policy  # noqa: E402
 from highway.shield import RSS, allowed_actions  # noqa: E402
-from highway.sim import AGENT_DRIVER, AGGRESSIVE  # noqa: E402
+from highway.sim import AGGRESSIVE  # noqa: E402
 
 SEED = 2000  # test traffic, used for nothing else
 N_ENVS = 100
@@ -98,13 +98,15 @@ def policy_choice(path, shield, front_brake):
 
 def run(job):
     condition, method, shield, front_brake, seed = job
-    env = VecHighway(N_ENVS, seed=SEED, first_env=seed * N_ENVS,
-                     **CONDITIONS[condition])
+    rules = {}
     if method.startswith("rules"):
         tuned = json.loads((RESULTS / "rules_tuning.json").read_text())[method]
-        AGENT_DRIVER.update(headway=tuned["chosen"]["headway"],
-                            polite=tuned["chosen"]["politeness"])
-        env.rule_brake = tuned["max_braking_m_s2"]
+        rules = {"rule_brake": tuned["max_braking_m_s2"],
+                 "rule_driver": {"headway": tuned["chosen"]["headway"],
+                                 "polite": tuned["chosen"]["politeness"]}}
+    env = VecHighway(N_ENVS, seed=SEED, first_env=seed * N_ENVS,
+                     **CONDITIONS[condition], **rules)
+    if rules:
         totals = drive(env, None, True)
     else:
         path = RESULTS / "policies" / f"{method}_s{seed}.npz"

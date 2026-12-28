@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from evaluate_rules import SEED, evaluate  # noqa: E402
 
 from highway.physics import ACTION_ACCEL, HARD_BRAKE  # noqa: E402
-from highway.sim import AGENT_DRIVER, Action  # noqa: E402
+from highway.sim import Action  # noqa: E402
 
 HEADWAYS = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 2.5)
 POLITENESS = (0.0, 0.25)
@@ -27,9 +27,9 @@ def tune(brake):
     rows = []
     for headway in HEADWAYS:
         for polite in POLITENESS:
-            AGENT_DRIVER.update(headway=headway, polite=polite)
+            driver = {"headway": headway, "polite": polite}
             row = {"headway": headway, "politeness": polite,
-                   **evaluate(True, brake)}
+                   **evaluate(True, brake, driver)}
             rows.append(row)
             print(brake, headway, polite, row["collisions_per_100_km"],
                   round(row["mean_speed_m_s"], 2),
