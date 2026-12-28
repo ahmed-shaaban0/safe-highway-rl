@@ -100,10 +100,14 @@ def hypothesis_numbers(out):
     h = json.loads((RESULTS / "hypotheses.json").read_text())
     for name in h:
         out[f"{name}.verdict"] = h[name]["verdict"]
-    d = h["H1"]["compared"]["penalty_100"]["speed_shield_minus_penalty"]
-    out["H1.faster"] = two(-d["difference"])
-    out["H1.faster_ci"] = (f"{two(-d['interval'][1])} to "
-                           f"{two(-d['interval'][0])}")
+    # The texts name these two; stop if the rule ever selects others.
+    assert set(h["H1"]["compared"]) == {"penalty_30", "penalty_100"}
+    for name, key in (("penalty_100", "H1.faster"),
+                      ("penalty_30", "H1.faster_30")):
+        d = h["H1"]["compared"][name]["speed_shield_minus_penalty"]
+        out[key] = two(-d["difference"])
+        out[f"{key}_ci"] = (f"{two(-d['interval'][1])} to "
+                            f"{two(-d['interval'][0])}")
     increases = h["H2"]["increase_minus_shield"]
     out["H2.total"] = str(len(increases))
     out["H2.above"] = str(sum(r["interval"][0] > 0

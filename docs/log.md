@@ -102,3 +102,22 @@ What the project does not answer:
 - A shield with a margin for measurement errors.
 - Penalty and constraint policies trained on mixed densities.
 - A tuned constraint; with target 0.5 it did not reach its target.
+
+## 2026-12-28: a fault in the evaluation, all test results repeated
+
+Found:
+- Repeating single rows of `results/experiments.csv` gave other speeds than the stored ones for the learned drivers. The rule-based driver gave the same.
+- Cause: in the 10 s before an episode starts, the agent drives by the settings in `AGENT_DRIVER`. For the rule-based rows `run_experiments.py` changed these settings for the whole process, and the learned drivers evaluated later in that process kept them. They started from the tuned headway (0.5 s) and not from 1.5 s as in training. With 0.5 s the three rows tried come out exactly as stored.
+- All learned drivers in the stored results had this wrong start, so they were compared under the same conditions, but not under the intended ones. Training is not affected, and neither is highway-env, which has its own start.
+
+Changed:
+- `AGENT_DRIVER` cannot be changed any more. The settings of a rule-based agent are given to `VecHighway` and apply after the warm-up. A test checks that every method starts in the same state.
+- The rule-based driver was tuned again (same choice: headway 0.25 s, politeness 0), and all 710 runs on test traffic were repeated.
+
+Main numbers (training density, collisions per 100 km and m/s, before in brackets):
+- Shield in training: 0 at 23.4 (0 at 23.2).
+- Penalty 100: 0.4 at 24.3 (0.8 at 23.9). Penalty 30: 0.9 at 24.4 (1.6 at 24.2).
+- Constraint target 2: 2.3 at 23.8 (2.9 at 23.5). Rule-based: 0 at 24.6 (0 at 24.4).
+- At twice the density: shield 0, penalty 100 6.3 (7.1), constraint target 2 12.3 (21.2).
+
+The verdicts stay the same: H1 wrong, H2 partly, H3 supported. Penalty 30 now also comes within one collision per 100 km of the shield, so H1 compares two penalties, and both are faster than the shield. The least cautious shield (4 m/s²) is now faster than the rule-based driver without a collision.

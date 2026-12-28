@@ -284,13 +284,11 @@ def plot_trade_off(data):
             # Name the settings in the panel of the training traffic.
             if condition == "density_1" and label != "Rule-based":
                 for (_, text), px, py in zip(points, x, y, strict=True):
-                    side = (5, -3) if label == "Shield" else (0, 5)
-                    if label == "Crash penalty":
-                        side = (-10, 2)
-                    if label == "Constraint":
-                        side = (2, -11)
+                    side = {"Shield": (-8, -3), "Crash penalty": (0, 5),
+                            "Constraint": (6, -10)}[label]
                     ax.annotate(text, (px, py), textcoords="offset points",
-                                xytext=side, fontsize=7, color="#333333")
+                                xytext=side, fontsize=7, color="#333333",
+                                ha="center")
         ax.set_title(title, fontsize=10)
         rate_axis(ax.set_xscale, ax.set_xticks, ax.set_xlim, 1000)
     for ax in axes[1]:

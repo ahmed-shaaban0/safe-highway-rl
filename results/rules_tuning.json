@@ -10,10 +10,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.40001058894282,
-    "share_below_1_s_headway": 0.7837075000000003,
-    "lane_changes_per_km": 1.5734282789231389,
-    "km": 2928.0012706731386
+    "mean_speed_m_s": 24.588558947723527,
+    "share_below_1_s_headway": 0.69495,
+    "lane_changes_per_km": 1.5325555846298244,
+    "km": 2950.6270737268233
    },
    {
     "headway": 0.25,
@@ -22,10 +22,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.37664815409425,
-    "share_below_1_s_headway": 0.799119166666666,
-    "lane_changes_per_km": 1.221114013645355,
-    "km": 2925.19777849131
+    "mean_speed_m_s": 24.569595992186265,
+    "share_below_1_s_headway": 0.705350833333333,
+    "lane_changes_per_km": 1.1962616998673457,
+    "km": 2948.351519062352
    },
    {
     "headway": 0.5,
@@ -34,10 +34,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.23998349454722,
-    "share_below_1_s_headway": 0.7259966666666664,
-    "lane_changes_per_km": 1.196370451593894,
-    "km": 2908.798019345667
+    "mean_speed_m_s": 24.383827467773624,
+    "share_below_1_s_headway": 0.6411291666666672,
+    "lane_changes_per_km": 1.1722250483895482,
+    "km": 2926.0592961328352
    },
    {
     "headway": 0.5,
@@ -46,10 +46,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.196975294424806,
-    "share_below_1_s_headway": 0.7402466666666666,
-    "lane_changes_per_km": 0.9095489442601632,
-    "km": 2903.6370353309767
+    "mean_speed_m_s": 24.34104432816725,
+    "share_below_1_s_headway": 0.6526316666666663,
+    "lane_changes_per_km": 0.8897865285209022,
+    "km": 2920.92531938007
    },
    {
     "headway": 0.75,
@@ -58,10 +58,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.0828846727441,
-    "share_below_1_s_headway": 0.5417141666666684,
-    "lane_changes_per_km": 0.9069373110184786,
-    "km": 2889.946160729292
+    "mean_speed_m_s": 24.192789553159884,
+    "share_below_1_s_headway": 0.46950666666666746,
+    "lane_changes_per_km": 0.9038505716183773,
+    "km": 2903.134746379186
    },
    {
     "headway": 0.75,
@@ -70,10 +70,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.994512594998376,
-    "share_below_1_s_headway": 0.5522458333333348,
-    "lane_changes_per_km": 0.6633461131435725,
-    "km": 2879.341511399805
+    "mean_speed_m_s": 24.113909959135828,
+    "share_below_1_s_headway": 0.47478416666666756,
+    "lane_changes_per_km": 0.659024882053436,
+    "km": 2893.6691950962995
    },
    {
     "headway": 1.0,
@@ -82,10 +82,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.93236973188972,
-    "share_below_1_s_headway": 0.025829166666666674,
-    "lane_changes_per_km": 0.7016299202620074,
-    "km": 2871.8843678267667
+    "mean_speed_m_s": 23.993383793692068,
+    "share_below_1_s_headway": 0.024511666666666664,
+    "lane_changes_per_km": 0.6988037540196673,
+    "km": 2879.2060552430485
    },
    {
     "headway": 1.0,
@@ -94,10 +94,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.810661175351893,
-    "share_below_1_s_headway": 0.02010916666666667,
-    "lane_changes_per_km": 0.47282741333481465,
-    "km": 2857.2793410422273
+    "mean_speed_m_s": 23.872482731149237,
+    "share_below_1_s_headway": 0.018569166666666675,
+    "lane_changes_per_km": 0.47893356807898824,
+    "km": 2864.6979277379082
    },
    {
     "headway": 1.25,
@@ -106,10 +106,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.768789041560602,
-    "share_below_1_s_headway": 0.005617499999999998,
-    "lane_changes_per_km": 0.5283539397558128,
-    "km": 2852.254684987272
+    "mean_speed_m_s": 23.7909288128056,
+    "share_below_1_s_headway": 0.0057641666666666674,
+    "lane_changes_per_km": 0.5446753859546013,
+    "km": 2854.9114575366716
    },
    {
     "headway": 1.25,
@@ -118,10 +118,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.63394058779779,
-    "share_below_1_s_headway": 0.004555,
-    "lane_changes_per_km": 0.34166964116720866,
-    "km": 2836.072870535735
+    "mean_speed_m_s": 23.673635260283312,
+    "share_below_1_s_headway": 0.004295833333333331,
+    "lane_changes_per_km": 0.3481369285305123,
+    "km": 2840.8362312339973
    },
    {
     "headway": 1.5,
@@ -130,10 +130,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.6115739158157,
-    "share_below_1_s_headway": 0.001278333333333333,
-    "lane_changes_per_km": 0.3952863695834187,
-    "km": 2833.388869897884
+    "mean_speed_m_s": 23.599835145800203,
+    "share_below_1_s_headway": 0.001492499999999999,
+    "lane_changes_per_km": 0.4145509183810702,
+    "km": 2831.9802174960246
    },
    {
     "headway": 1.5,
@@ -154,10 +154,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.360243561159642,
-    "share_below_1_s_headway": 2.8333333333333335e-05,
-    "lane_changes_per_km": 0.23009177904877873,
-    "km": 2803.2292273391568
+    "mean_speed_m_s": 23.26164670210325,
+    "share_below_1_s_headway": 6.416666666666668e-05,
+    "lane_changes_per_km": 0.2385901596338055,
+    "km": 2791.39760425239
    },
    {
     "headway": 2.0,
@@ -166,10 +166,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.27505054007182,
-    "share_below_1_s_headway": 4.166666666666667e-06,
-    "lane_changes_per_km": 0.1349800148127615,
-    "km": 2793.0060648086182
+    "mean_speed_m_s": 23.1859565995981,
+    "share_below_1_s_headway": 1.8333333333333336e-05,
+    "lane_changes_per_km": 0.13154514401415157,
+    "km": 2782.314791951772
    },
    {
     "headway": 2.5,
@@ -178,10 +178,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.16807657428121,
-    "share_below_1_s_headway": 0.0,
-    "lane_changes_per_km": 0.14243737452349917,
-    "km": 2780.169188913745
+    "mean_speed_m_s": 22.96474360459547,
+    "share_below_1_s_headway": 5.833333333333333e-06,
+    "lane_changes_per_km": 0.15567341232081544,
+    "km": 2755.7692325514563
    },
    {
     "headway": 2.5,
@@ -190,10 +190,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.117656954390178,
-    "share_below_1_s_headway": 0.0,
-    "lane_changes_per_km": 0.07894398656406318,
-    "km": 2774.1188345268215
+    "mean_speed_m_s": 22.9137724860063,
+    "share_below_1_s_headway": 1.6666666666666667e-06,
+    "lane_changes_per_km": 0.07891905771682522,
+    "km": 2749.6526983207564
    }
   ],
   "chosen": {
@@ -211,10 +211,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.40001058894282,
-    "share_below_1_s_headway": 0.7837075000000003,
-    "lane_changes_per_km": 1.5734282789231389,
-    "km": 2928.0012706731386
+    "mean_speed_m_s": 24.588558947723527,
+    "share_below_1_s_headway": 0.69495,
+    "lane_changes_per_km": 1.5325555846298244,
+    "km": 2950.6270737268233
    },
    {
     "headway": 0.25,
@@ -223,10 +223,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.37664815409425,
-    "share_below_1_s_headway": 0.799119166666666,
-    "lane_changes_per_km": 1.221114013645355,
-    "km": 2925.19777849131
+    "mean_speed_m_s": 24.569595992186265,
+    "share_below_1_s_headway": 0.705350833333333,
+    "lane_changes_per_km": 1.1962616998673457,
+    "km": 2948.351519062352
    },
    {
     "headway": 0.5,
@@ -235,10 +235,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.23998349454722,
-    "share_below_1_s_headway": 0.7259966666666664,
-    "lane_changes_per_km": 1.196370451593894,
-    "km": 2908.798019345667
+    "mean_speed_m_s": 24.383827467773624,
+    "share_below_1_s_headway": 0.6411291666666672,
+    "lane_changes_per_km": 1.1722250483895482,
+    "km": 2926.0592961328352
    },
    {
     "headway": 0.5,
@@ -247,10 +247,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.196975294424806,
-    "share_below_1_s_headway": 0.7402466666666666,
-    "lane_changes_per_km": 0.9095489442601632,
-    "km": 2903.6370353309767
+    "mean_speed_m_s": 24.34104432816725,
+    "share_below_1_s_headway": 0.6526316666666663,
+    "lane_changes_per_km": 0.8897865285209022,
+    "km": 2920.92531938007
    },
    {
     "headway": 0.75,
@@ -259,10 +259,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 24.0828846727441,
-    "share_below_1_s_headway": 0.5417141666666684,
-    "lane_changes_per_km": 0.9069373110184786,
-    "km": 2889.946160729292
+    "mean_speed_m_s": 24.192789553159884,
+    "share_below_1_s_headway": 0.46950666666666746,
+    "lane_changes_per_km": 0.9038505716183773,
+    "km": 2903.134746379186
    },
    {
     "headway": 0.75,
@@ -271,10 +271,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.994512594998376,
-    "share_below_1_s_headway": 0.5522458333333348,
-    "lane_changes_per_km": 0.6633461131435725,
-    "km": 2879.341511399805
+    "mean_speed_m_s": 24.113909959135828,
+    "share_below_1_s_headway": 0.47478416666666756,
+    "lane_changes_per_km": 0.659024882053436,
+    "km": 2893.6691950962995
    },
    {
     "headway": 1.0,
@@ -283,10 +283,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.93236973188972,
-    "share_below_1_s_headway": 0.025829166666666674,
-    "lane_changes_per_km": 0.7016299202620074,
-    "km": 2871.8843678267667
+    "mean_speed_m_s": 23.993383793692068,
+    "share_below_1_s_headway": 0.024511666666666664,
+    "lane_changes_per_km": 0.6988037540196673,
+    "km": 2879.2060552430485
    },
    {
     "headway": 1.0,
@@ -295,10 +295,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.810661175351893,
-    "share_below_1_s_headway": 0.02010916666666667,
-    "lane_changes_per_km": 0.47282741333481465,
-    "km": 2857.2793410422273
+    "mean_speed_m_s": 23.872482731149237,
+    "share_below_1_s_headway": 0.018569166666666675,
+    "lane_changes_per_km": 0.47893356807898824,
+    "km": 2864.6979277379082
    },
    {
     "headway": 1.25,
@@ -307,10 +307,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.768789041560602,
-    "share_below_1_s_headway": 0.005617499999999998,
-    "lane_changes_per_km": 0.5283539397558128,
-    "km": 2852.254684987272
+    "mean_speed_m_s": 23.7909288128056,
+    "share_below_1_s_headway": 0.0057641666666666674,
+    "lane_changes_per_km": 0.5446753859546013,
+    "km": 2854.9114575366716
    },
    {
     "headway": 1.25,
@@ -319,10 +319,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.63394058779779,
-    "share_below_1_s_headway": 0.004555,
-    "lane_changes_per_km": 0.34166964116720866,
-    "km": 2836.072870535735
+    "mean_speed_m_s": 23.673635260283312,
+    "share_below_1_s_headway": 0.004295833333333331,
+    "lane_changes_per_km": 0.3481369285305123,
+    "km": 2840.8362312339973
    },
    {
     "headway": 1.5,
@@ -331,10 +331,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.6115739158157,
-    "share_below_1_s_headway": 0.001278333333333333,
-    "lane_changes_per_km": 0.3952863695834187,
-    "km": 2833.388869897884
+    "mean_speed_m_s": 23.599835145800203,
+    "share_below_1_s_headway": 0.001492499999999999,
+    "lane_changes_per_km": 0.4145509183810702,
+    "km": 2831.9802174960246
    },
    {
     "headway": 1.5,
@@ -355,10 +355,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.360243561159642,
-    "share_below_1_s_headway": 2.8333333333333335e-05,
-    "lane_changes_per_km": 0.23009177904877873,
-    "km": 2803.2292273391568
+    "mean_speed_m_s": 23.26164670210325,
+    "share_below_1_s_headway": 6.416666666666668e-05,
+    "lane_changes_per_km": 0.2385901596338055,
+    "km": 2791.39760425239
    },
    {
     "headway": 2.0,
@@ -367,10 +367,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.27505054007182,
-    "share_below_1_s_headway": 4.166666666666667e-06,
-    "lane_changes_per_km": 0.1349800148127615,
-    "km": 2793.0060648086182
+    "mean_speed_m_s": 23.1859565995981,
+    "share_below_1_s_headway": 1.8333333333333336e-05,
+    "lane_changes_per_km": 0.13154514401415157,
+    "km": 2782.314791951772
    },
    {
     "headway": 2.5,
@@ -379,10 +379,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.16807657428121,
-    "share_below_1_s_headway": 0.0,
-    "lane_changes_per_km": 0.14243737452349917,
-    "km": 2780.169188913745
+    "mean_speed_m_s": 22.96474360459547,
+    "share_below_1_s_headway": 5.833333333333333e-06,
+    "lane_changes_per_km": 0.15567341232081544,
+    "km": 2755.7692325514563
    },
    {
     "headway": 2.5,
@@ -391,10 +391,10 @@
     "episodes": 2000,
     "collisions_per_100_km": 0.0,
     "traffic_collisions": 0,
-    "mean_speed_m_s": 23.117656954390178,
-    "share_below_1_s_headway": 0.0,
-    "lane_changes_per_km": 0.07894398656406318,
-    "km": 2774.1188345268215
+    "mean_speed_m_s": 22.9137724860063,
+    "share_below_1_s_headway": 1.6666666666666667e-06,
+    "lane_changes_per_km": 0.07891905771682522,
+    "km": 2749.6526983207564
    }
   ],
   "chosen": {

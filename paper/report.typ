@@ -226,7 +226,7 @@ The constraint helped only at its loose target. With target 10 it reached
 slightly above the penalty curve. With target 2 it reached
 #v("rate.c2.density_1") at #v("speed.c2.density_1") m/s, which penalty 30
 beats on both. With target 0.5 the rate stayed at #v("rate.c05.density_1"),
-far above the target.
+above the target.
 
 No shielded driver had a collision, over #v("km_min") to #v("km_max") km per
 row. That bounds the rate at about #v("zero_bound") per 100 km, not at zero.
@@ -238,8 +238,9 @@ share of time below #v("close_s") s headway then rises from
 a small correction: it blocked the policy's preferred action in
 #v("shield_share_low") to #v("shield_share_high") % of decisions.
 
-The rule-based driver was the fastest of the drivers without a collision, at
-#v("speed.rules.density_1") m/s. Limiting its braking changed nothing here
+The rule-based driver also had no collision, at
+#v("speed.rules.density_1") m/s. Only the least cautious shield was faster
+without one. Limiting its braking changed nothing here
 (#v("speed.rules_limited.density_1") m/s,
 #v("rate.rules_limited.density_1") collisions), because it seldom needs to
 brake hard. It does follow closely, #v("close.rules.density_1") % of the time
@@ -264,12 +265,12 @@ density. Its speed fell with density as everyone's did, to
 #v("speed.sh8.density_2") m/s against #v("speed.p100.density_2") m/s for
 penalty 100.
 
-Aggressive drivers raised the rates less than density did: to
+Aggressive drivers raised the rates less than the double density did: to
 #v("rate.p100.aggressive") for penalty 100 and #v("rate.c2.aggressive") for
 target 2, with the shield still at zero.
 
 Noise is different. It changed the learned drivers without a shield much less
-than density did (penalty 100: #v("rate.p100.noisy")), but it broke the
+than the double density did (penalty 100: #v("rate.p100.noisy")), but it broke the
 shield: #v("rate.sh8.noisy") collisions per 100 km with the default and
 #v("rate.sh4.noisy") with the least cautious setting. All
 #v("noisy_shield.crashes") crashes of shielded drivers under noise happened
@@ -314,15 +315,17 @@ tuned again for highway-env.
 
 = Hypotheses
 
-*H1: #v("H1.verdict").* The only penalty setting within reach of the shield's
-collision rate is penalty 100, and it is #v("H1.faster") m/s faster than the shield
-(interval #v("H1.faster_ci")). Two things limit this finding. The rates are
-close but not equal: the penalty policy still crashes and the shield did not.
+*H1: #v("H1.verdict").* Two settings come within reach of the shield's
+collision rate, and both are faster than the shield: penalty 100 by
+#v("H1.faster") m/s (interval #v("H1.faster_ci")) and penalty 30 by
+#v("H1.faster_30") m/s (#v("H1.faster_30_ci")). Two things limit this finding.
+The rates are close but not equal: the penalty policies still crash and the
+shield did not.
 And the verdict depends on what the shield assumes. With a car ahead braking
 at most at #v("rss.rear_brake") m/s² it drives at
 #v("speed.sh4.density_1") m/s without a collision on the ring road, faster
-than penalty 100, at the price of close following and the worst result under
-noise. That setting was not part of the decision rule.
+than both, at the price of close following and the worst result of the shields
+under noise. That setting was not part of the decision rule.
 
 *H2: #v("H2.verdict").* The shield's collision rate did not rise at all.
 #v("H2.above") of #v("H2.total") increases are clearly above it. The exception

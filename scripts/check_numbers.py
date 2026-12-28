@@ -54,7 +54,9 @@ def claims(n):
         f"Bars are {n['level']} % bootstrap intervals",
         "The collision axis is linear below 1.",
         f"Penalty 100 has {n['rate.p100.density_1']} collisions per 100 km and "
-        f"is {n['H1.faster']} m/s faster ({n['H1.faster_ci']}).",
+        f"is {n['H1.faster']} m/s faster ({n['H1.faster_ci']}). Penalty 30 "
+        f"has {n['rate.p30.density_1']} and is {n['H1.faster_30']} m/s faster "
+        f"({n['H1.faster_30_ci']}).",
         f"{n['H2.above']} of {n['H2.total']} increases are clearly above it; "
         f"the constraint with target 0.5 at 1.5 times the density is not "
         f"({n['H2.weak']} more, {n['H2.weak_ci']}).",
