@@ -1,0 +1,54 @@
+# Research plan, part 2: how safe is "no collision in 3,000 km"?
+
+The first part ([plan.md](plan.md)) compared penalties, constraints and a shield. Some rows ended with zero collisions in about 3,000 km. That is not a proof of safety, and the shield paid for it with speed and failed under noise. This part measures very small collision rates, builds a less cautious shield, and makes it work with noisy sensors.
+
+## What the first part left open
+
+- Zero collisions in 3,000 km only says that the rate is probably below 0.1 per 100 km. Real requirements are far stricter.
+- The shield uses the RSS distances, which are simple formulas. It blocks 67 to 78 % of the policy's choices and costs about 0.9 m/s against the largest penalty.
+- With noisy gaps and speeds the shield had 0.5 collisions per 100 km.
+- The learned drivers were trained at one density, and the penalties lost their safety at twice that density.
+- The learning maximised the average return, although a crash is a rare event in the tail.
+
+## Questions and hypotheses
+
+Written on 28 December 2026, after the results of the first part and before any experiment of this one. A hypothesis that turns out wrong is reported as wrong.
+
+- **H4, rare events.** An estimator made for rare events agrees with plain simulation where plain simulation can measure the rate, needs at least ten times fewer kilometres for the same relative error, and finds collisions of the shielded driver that the first part never saw. Most of them start with another car changing lane.
+- **H5, a less cautious shield.** A shield computed as a backward reachable set, with the same assumptions about other cars as RSS, is as safe as RSS and gives back at least half of the speed that the RSS shield loses against penalty 100.
+- **H6, noise.** Tracking the neighbours over time and adding a margin taken from the measured tracking errors brings the shield under noise below 0.1 collisions per 100 km, for less than 0.5 m/s.
+- **H7, varied training.** Training with random density and driver types lowers the collision rate at twice the density at least five times, for less than 0.3 m/s at training density.
+- **H8, the tail.** Training on the worst share of the outcomes (CVaR of a learned return distribution) gives a better trade-off between speed and collisions than a larger penalty.
+
+## Methods
+
+**Rare events (H4).** Multilevel splitting (subset simulation, Au and Beck, 2001) with a criticality measure as the level, for example the smallest time to collision or the needed braking, and the cross-entropy method (de Boer et al., 2005) on the parameters of the traffic (driver types, start gaps, lane-change times). Both must give an unbiased estimate with an interval, checked on a small model whose rate is known exactly and against plain simulation for the penalties 10, 30 and 100. The crashes found are grouped by cause, and the simplest one of each group is replayed as a figure.
+
+**Reachable set (H5).** For one car ahead the state is gap, own speed and speed of the car ahead. The set of states from which a crash cannot be avoided, if the car ahead brakes as hard as assumed, is computed by dynamic programming on a grid, with the agent's own actions and its decision period (the discrete form of the game in Mitchell et al., 2005). The interpolation must err on the safe side. The same is done for the car behind in a target lane, and for a lane change that occupies two lanes. An action is allowed if the next state stays outside the set. Tests: every state that the set calls safe is safe in simulation against the worst car ahead, the set lies inside the RSS set, and a finer grid changes little.
+
+**Noise (H6).** A small tracker per neighbour (Kalman filter on gap and relative speed, with association by lane and position). The margin is a quantile of the tracker's errors on development traffic, in the spirit of conformal prediction (Lindemann et al., 2023), and it is checked whether the promised share holds in other traffic. Noise at 0.5, 1 and 2 times the present level, and missed detections in 5 and 20 % of the steps.
+
+**Learning (H7, H8).** Same PPO and the same number of decisions as in the first part. Density from 0.5 to 2 times the training density and the share of aggressive drivers are drawn per episode. For H8 the critic learns quantiles of the return (Dabney et al., 2018) and the advantage uses the mean of the worst 5, 10 and 25 % (Chow et al., 2015, for the criterion). Penalties are chosen so that the curves of both methods overlap. Three seeds for development, five for the final comparison.
+
+## Evaluation
+
+- Same traffic seeds, metrics and intervals as in the first part. The rare-event rates are given per 100 km with 95 % intervals, and never as "zero".
+- Speeds are compared at training density, and all six conditions of the first part are run for the final methods.
+- `highway-env` again as the second simulator, now also at 1.5 times the density and with noise.
+- **Judging H4:** agreement within the joint 95 % interval for all three penalties, the ratio of kilometres, and the causes counted. **H5:** the interval of the collision rate difference to RSS lies within 0.1 per 100 km of zero, and the gain in speed. **H6 and H7:** the numbers in the hypothesis, with intervals over seeds. **H8:** speed at equal collision rate, read from the two curves with an interval.
+
+## Milestones
+
+- [ ] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.
+- [ ] **6. The reachable set.** Computation, the new shield, tests, comparison with RSS at test time, picture of both sets, first answer to H5.
+- [ ] **7. Noisy sensors.** Tracker, margins, noise levels and missed detections, tests, first answer to H6.
+- [ ] **8. Learning again.** Varied training, quantile critic and tail objective, training with the new shield, tests, first answers to H7 and H8.
+- [ ] **9. Final runs and second report.** All final methods with five seeds in all conditions and in `highway-env`, rare-event rates for each, a six-page report `paper/report2.typ` and `paper/report2.pdf`, README with both parts, every number checked against the result files.
+
+## Working rules
+
+The rules of [plan.md](plan.md) stay in force. Added after the first part:
+
+- `scripts/repeat_rows.py` draws stored result rows at random, computes them again in a fresh process and compares them. It is run before a result is reported, and its outcome goes into the log. A fault of this kind was found in the first part only by repeating single runs.
+- No function changes a setting that another run can see. Settings are passed as arguments.
+- New results get their own files (`results/part2/`). The files of the first part are not overwritten.
