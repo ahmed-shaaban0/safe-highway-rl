@@ -37,6 +37,17 @@ Written on 28 December 2026, after the results of the first part and before any 
 - `highway-env` again as the second simulator, now also at 1.5 times the density and with noise.
 - **Judging H4:** agreement within the joint 95 % interval for all three penalties, the ratio of kilometres, and the causes counted. **H5:** the interval of the collision rate difference to RSS lies within 0.1 per 100 km of zero, and the gain in speed. **H6 and H7:** the numbers in the hypothesis, with intervals over seeds. **H8:** speed at equal collision rate, read from the two curves with an interval.
 
+## How H4 is decided (fixed on 29 December 2026)
+
+Written after trial runs on development episodes and before the final runs.
+
+- **What is random.** Without sensor noise an episode of the simulator is fixed by its start, so a rare event is a rare start. The start is written as a function of independent normal numbers. Lane-change times follow from the start and cannot be varied on their own, as the plan had assumed.
+- **Agreement.** For the penalties 10, 30 and 100, the five policies are taken as given. The estimate of splitting and that of plain simulation agree if their difference is within 1.96 times the joint standard error. The same is asked of the cross-entropy method, and of both for the drivers with an emergency stop (below).
+- **Ratio of kilometres.** For each estimator, kilometres times the squared relative standard error; the ratio of plain simulation to the estimator. It is given with and without the pilot runs. "At least ten times fewer" has to hold for all three penalties; otherwise this part of H4 is wrong, whatever the ratio is for rarer events.
+- **Shield.** 200,000 episodes at training density and 100,000 each in dense and aggressive traffic by plain simulation, and splitting at training density.
+- **Added: an emergency stop.** In the trials the shielded driver never crashed, and splitting found no way to a crash. No driver of this simulator ever brakes to a stop without a reason, which is the case the shield is built for. A second scenario therefore lets one random car of the 44 others brake at 8 m/s² to a stop at a random time of the episode and then drive on. It is run with penalty 100 and with the shield, which assumes a front car braking at 8, 7 or 4 m/s². Its result is a probability per stop and not a rate per 100 km, because nothing here says how often such stops happen. A collision found only there does not count as a collision in the traffic of the first part.
+- **Cause.** The car that the agent hits, or that hits it, is followed back to where the two began to share a lane. If this is less than 10 s before the impact, the cause is the one that changed lane, otherwise "same lane". "Most" means more than half of the estimated probability.
+
 ## Milestones
 
 - [ ] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.

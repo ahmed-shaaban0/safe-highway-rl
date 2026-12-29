@@ -159,7 +159,7 @@ def importance(score, n, shift, rng):
     return values, float(np.sum(cost)), z[event], np.flatnonzero(event)
 
 
-def fit_shift(score, dim, n, rng, share=0.1, rounds=8, keep=0.1, clear=3.0):
+def fit_shift(score, dim, n, rng, share=0.1, rounds=8, keep=0.5, clear=3.0):
     """Find the shift with the cross-entropy method; return it and its cost.
 
     Each round moves the mean to the weighted mean of the rows closest to the
