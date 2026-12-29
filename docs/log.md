@@ -121,3 +121,33 @@ Main numbers (training density, collisions per 100 km and m/s, before in bracket
 - At twice the density: shield 0, penalty 100 6.3 (7.1), constraint target 2 12.3 (21.2).
 
 The verdicts stay the same: H1 wrong, H2 partly, H3 supported. Penalty 30 now also comes within one collision per 100 km of the shield, so H1 compares two penalties, and both are faster than the shield. The least cautious shield (4 m/s²) is now faster than the rule-based driver without a collision.
+
+## 2026-12-29: rare events (milestone 5)
+
+Done:
+- `highway/scenario.py`: an episode as a function of a vector of normal numbers. Tests compare the starts with those of the simulator. The rates of the penalties come out as in the first part.
+- `highway/rare.py`: multilevel splitting and importance sampling with the cross-entropy method, tested on two models with a known probability. Levels, chain lengths and shifts come from pilot runs and are fixed afterwards, so both estimates are unbiased.
+- `scripts/rare_events.py` (about an hour on 4 cores) and `scripts/analyse_rare.py`. Results in `results/part2/`, figures `docs/rare_events.png` and `docs/shield_crashes.png`.
+- `scripts/repeat_rows.py` computes random result rows again in fresh processes. 8 rows of `experiments.csv` and 8 of `rare_events.csv` came out exactly as stored.
+
+Main numbers (training density, collisions per 100 km, plain simulation / splitting / cross-entropy, seed 3000):
+- Penalty 10: 3.80 / 3.81 / 3.91. Penalty 30: 0.92 / 0.90 / 0.95. Penalty 100: 0.40 / 0.45 / 0.42. All differences are within the joint interval.
+- For the same error splitting needs 1.5 to 2 times as many kilometres as plain simulation, the cross-entropy method about as many. Pilot runs come on top.
+- Shield, plain simulation: no collision in 281,000 km at training density, 97,000 km at twice the density and 152,000 km with aggressive drivers. The 95 % upper limits are 0.0013, 0.0038 and 0.0024 per 100 km. Splitting found none either.
+- With one emergency stop of a random car per episode, the probability of a collision is 4.8 % for penalty 100, 2.2 % for the shield that assumes 4 m/s², 0.10 % with 7 m/s², and 2.9 in a million (1.0 to 8.1) for the default shield, from splitting. Plain simulation had 1 collision in 500,000 episodes.
+- All collisions found for the default shield start with another car that moves into the lane of the agent and brakes to a stop there.
+
+First answer to H4:
+- Agreement with plain simulation: holds for both methods.
+- Ten times fewer kilometres: wrong. A collision in 0.6 to 5 % of the episodes is not rare enough, and the states of one chain are alike. For the default shield after an emergency stop the factor is 2, with an interval from 1.4 to 10.
+- Unseen collisions of the shield: not in the traffic of the first part. They needed the emergency stop, which was added after the trials had shown none. There, the cause is the one H4 expected.
+
+Decisions:
+- The measure of closeness was chosen on trial runs. The plain smallest gap failed: the closest cases were cars standing 2 m apart.
+- Sensor noise is not part of the start vector, so the estimators cover the noise-free conditions only.
+
+Open problems:
+- The default shield's estimate rests on 84 of 200,000 starts. One start gives 42 % of it, so the true value may well differ by a factor of three.
+- The cross-entropy method found no collision of the default shield. One shifted normal distribution does not describe the way there.
+- After an emergency stop, other cars collided with each other in one splitting run of penalty 100.
+- How often real drivers brake to a stop is not known here, so the result per stop is not a rate per 100 km.

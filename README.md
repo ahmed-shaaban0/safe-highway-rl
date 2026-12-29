@@ -145,7 +145,11 @@ python scripts/report.py            # paper/report.pdf
 python scripts/check_numbers.py     # numbers in the texts against the results
 ```
 
-The first run compiles the physics, which takes some seconds. The trained policies are in `results/policies/`; `train.py` skips the ones that are there, and the two evaluation scripts skip the rows already in their result files (delete those to run again). Other scripts: `evaluate_rules.py`, `evaluate_policies.py`, `plot_curves.py`, `benchmark.py`, `animate.py`.
+The first run compiles the physics, which takes some seconds. The trained policies are in `results/policies/`; `train.py` skips the ones that are there, and the two evaluation scripts skip the rows already in their result files (delete those to run again). Other scripts: `repeat_rows.py` (computes random result rows again), `evaluate_rules.py`, `evaluate_policies.py`, `plot_curves.py`, `benchmark.py`, `animate.py`.
+
+## Second part
+
+The work goes on with very rare collisions, a less cautious shield and noisy sensors: see the [plan](docs/plan2.md) and the [lab log](docs/log.md). `scripts/rare_events.py` and `scripts/analyse_rare.py` belong to it, and the results are in a folder of their own.
 
 ## Limits
 

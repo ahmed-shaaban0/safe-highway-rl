@@ -50,7 +50,7 @@ Written after trial runs on development episodes and before the final runs.
 
 ## Milestones
 
-- [ ] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.
+- [x] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.
 - [ ] **6. The reachable set.** Computation, the new shield, tests, comparison with RSS at test time, picture of both sets, first answer to H5.
 - [ ] **7. Noisy sensors.** Tracker, margins, noise levels and missed detections, tests, first answer to H6.
 - [ ] **8. Learning again.** Varied training, quantile critic and tail objective, training with the new shield, tests, first answers to H7 and H8.
