@@ -9,6 +9,7 @@ from highway.rare import (
     fit_shift,
     importance,
     interval,
+    move,
     plan_splitting,
     splitting,
     standard_error,
@@ -109,3 +110,26 @@ def test_interval_matches_known_poisson_limits():
     _, low, high = interval(*summary(values))
     assert low * n == pytest.approx(4.795, abs=1e-3)
     assert high * n == pytest.approx(18.39, abs=1e-2)
+
+
+def test_moves_keep_the_distribution():
+    rng = np.random.default_rng(5)
+    z = rng.standard_normal((50_000, 4))
+    new = move(z, 0.6, rng, slice(1, 3))
+    np.testing.assert_allclose(new.mean(0), 0.0, atol=0.02)
+    np.testing.assert_allclose(new.std(0), 1.0, atol=0.02)
+    np.testing.assert_allclose(np.cov(new.T), np.eye(4), atol=0.03)
+    # About half of the rows move only in the part.
+    assert np.mean(new[:, 0] == z[:, 0]) == pytest.approx(0.5, abs=0.02)
+    assert (new[:, 1:3] != z[:, 1:3]).all()
+
+
+def test_splitting_with_a_part_is_unbiased():
+    part = slice(0, 2)
+    plan, _ = plan_splitting(brake, DIM, 2000, np.random.default_rng(6),
+                             part=part)
+    values, *_ = splitting(brake, DIM, 40_000, plan,
+                           np.random.default_rng(7), part)
+    error = standard_error(values)
+    assert abs(values.mean() - brake_probability()) < 3 * error
+    assert error < 0.15 * brake_probability()
