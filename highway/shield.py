@@ -39,21 +39,17 @@ def safe_gap(rear_v, front_v, accel, rear_brake, front_brake, response):
     return np.maximum(rear - front, 0.0)
 
 
-def allowed_actions(obs, lanes=3, rss=RSS()):
-    """Boolean array (envs, actions) of the actions the shield lets through.
+def read_obs(obs, lanes=3):
+    """What a shield can know from the observations, in SI units.
 
-    A car beyond the viewing distance is assumed to be right at it. If no
-    action is safe, only SLOWER is allowed.
+    Returns the number of rows, own speed, lane, lane change progress and,
+    for every lane, the gaps and speeds of the cars ahead and behind.
     """
     obs = np.asarray(obs, np.float64)
     n = len(obs)
-    rows = np.arange(n)
     v = obs[:, 0] * V_MAX
     lane = obs[:, 1:1 + lanes].argmax(1)
     progress = obs[:, 1 + lanes]
-    changing = progress != 0
-    # The lane being left; the car still occupies it.
-    other = np.clip(lane + np.sign(progress).astype(int), 0, lanes - 1)
 
     cars = obs[:, 2 + lanes:].reshape(n, lanes, 4)
     front_gap = cars[:, :, 0] * VIEW
@@ -66,6 +62,21 @@ def allowed_actions(obs, lanes=3, rss=RSS()):
                       v[:, None] + back_rel * SPEED_SCALE)
     front_v = np.clip(front_v, 0.0, None)
     back_v = np.clip(back_v, 0.0, None)
+    return n, v, lane, progress, front_gap, back_gap, front_v, back_v
+
+
+def allowed_actions(obs, lanes=3, rss=RSS()):
+    """Boolean array (envs, actions) of the actions the shield lets through.
+
+    A car beyond the viewing distance is assumed to be right at it. If no
+    action is safe, only SLOWER is allowed.
+    """
+    n, v, lane, progress, front_gap, back_gap, front_v, back_v = read_obs(
+        obs, lanes)
+    rows = np.arange(n)
+    changing = progress != 0
+    # The lane being left; the car still occupies it.
+    other = np.clip(lane + np.sign(progress).astype(int), 0, lanes - 1)
 
     def front_safe(target, accel):
         need = safe_gap(v, front_v[rows, target], accel, rss.ego_brake,
