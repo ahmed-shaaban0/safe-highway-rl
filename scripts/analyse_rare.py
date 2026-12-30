@@ -34,10 +34,10 @@ RESAMPLES = 2000
 ENOUGH = 20  # events that make plain simulation the reference
 
 
-def read():
+def read(path=OUT / "rare_events.csv"):
     """Sums per form, estimator and policy, one array row per chunk."""
     data = {}
-    with open(OUT / "rare_events.csv", newline="") as file:
+    with open(path, newline="") as file:
         for row in csv.DictReader(file):
             form = (row["scene"], row["method"], float(row["front_brake"]))
             seeds = data.setdefault((form, row["estimator"]), {})

@@ -1,0 +1,381 @@
+{
+ "verdict": "wrong",
+ "as_safe_on_test_episodes": true,
+ "half_of_the_loss_given_back": false,
+ "speed_loss_of_rss": {
+  "difference": 0.8748818816114579,
+  "interval": [
+   0.7729044568674095,
+   0.9517691927191178
+  ]
+ },
+ "speed_gain": {
+  "difference": 0.015897916666665422,
+  "interval": [
+   0.0074958333333320585,
+   0.024299999999998788
+  ]
+ },
+ "speed_needed": 0.43744094080572893,
+ "collision_rate_difference": {
+  "difference": 0.0,
+  "interval": [
+   0.0,
+   0.0
+  ]
+ },
+ "gain_of_other_policies": {
+  "shield_1": {
+   "difference": 0.015897916666665422,
+   "interval": [
+    0.0074958333333320585,
+    0.024299999999998788
+   ]
+  },
+  "penalty_1": {
+   "difference": 0.0527041666666662,
+   "interval": [
+    0.006031249999999488,
+    0.10994166666666558
+   ]
+  },
+  "penalty_30": {
+   "difference": 0.026772916666666903,
+   "interval": [
+    0.0030625000000007673,
+    0.04969999999999999
+   ]
+  },
+  "penalty_100": {
+   "difference": 0.03044374999999988,
+   "interval": [
+    0.010289583333332786,
+    0.049464583333332965
+   ]
+  }
+ },
+ "gain_from_the_margin_alone": {
+  "difference": 0.0013208333333331267,
+  "interval": [
+   -7.916666666503147e-05,
+   0.004006249999998346
+  ]
+ },
+ "gain_without_a_grid": {
+  "difference": 0.028722916666665554,
+  "interval": [
+   0.016662499999998914,
+   0.04078333333333219
+  ]
+ },
+ "gain_of_the_sets_with_the_margin": {
+  "difference": 0.015056249999999239,
+  "interval": [
+   0.006849999999999312,
+   0.0232999999999997
+  ]
+ },
+ "safety": {
+  "training": {
+   "plain": {
+    "rss": {
+     "rows": 200000,
+     "km": 280704.06943000003,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 1.8444397270569677e-05,
+     "standard_error": 0.0,
+     "per_100_km": 0.0,
+     "per_100_km_low": 0.0,
+     "per_100_km_high": 0.0013141524672601306,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "reach": {
+     "rows": 200000,
+     "km": 280825.63318000006,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 1.8444397270569677e-05,
+     "standard_error": 0.0,
+     "per_100_km": 0.0,
+     "per_100_km_low": 0.0,
+     "per_100_km_high": 0.0013135835971745087,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "dense": {
+   "plain": {
+    "rss": {
+     "rows": 100000,
+     "km": 97138.642946,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 3.688879454113935e-05,
+     "standard_error": 0.0,
+     "per_100_km": 0.0,
+     "per_100_km_low": 0.0,
+     "per_100_km_high": 0.0037975406514219137,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "reach": {
+     "rows": 100000,
+     "km": 97118.71119599999,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 3.688879454113935e-05,
+     "standard_error": 0.0,
+     "per_100_km": 0.0,
+     "per_100_km_low": 0.0,
+     "per_100_km_high": 0.003798320023696802,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "aggressive": {
+   "plain": {
+    "rss": {
+     "rows": 100000,
+     "km": 151565.0904,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 3.688879454113935e-05,
+     "standard_error": 0.0,
+     "per_100_km": 0.0,
+     "per_100_km_low": 0.0,
+     "per_100_km_high": 0.00243385824821435,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "reach": {
+     "rows": 100000,
+     "km": 151661.38640000002,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 3.688879454113935e-05,
+     "standard_error": 0.0,
+     "per_100_km": 0.0,
+     "per_100_km_low": 0.0,
+     "per_100_km_high": 0.002432312892343397,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   }
+  },
+  "stop": {
+   "plain": {
+    "rss": {
+     "rows": 500000,
+     "km": 694602.11011,
+     "probability": 2e-06,
+     "probability_low": 5.06356159685798e-08,
+     "probability_high": 1.1143286781877796e-05,
+     "standard_error": 1.999989999975e-06,
+     "crashes": 1,
+     "starts": 1,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 1.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      1e-05,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "reach": {
+     "rows": 500000,
+     "km": 696314.67711,
+     "probability": 0.0,
+     "probability_low": 0.0,
+     "probability_high": 7.377758908227871e-06,
+     "standard_error": 0.0,
+     "crashes": 0,
+     "starts": 0,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 0.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   },
+   "splitting": {
+    "rss": {
+     "rows": 200000,
+     "km": 1271666.50118,
+     "probability": 2.8629000000034997e-06,
+     "probability_low": 9.517212803612045e-07,
+     "probability_high": 8.115012312797947e-06,
+     "standard_error": 1.2592468962551613e-06,
+     "crashes": 1022,
+     "starts": 84,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 1.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      7.92e-07,
+      2.7625000000175004e-06,
+      1.8000000000000001e-06,
+      8.16e-06,
+      8e-07
+     ]
+    },
+    "reach": {
+     "rows": 200000,
+     "km": 1349871.57676,
+     "probability": 2.448e-06,
+     "probability_low": 1.0201883151738417e-06,
+     "probability_high": 5.067508591990324e-06,
+     "standard_error": 8.953300388125041e-07,
+     "crashes": 306,
+     "starts": 10,
+     "traffic_crashes": 0,
+     "causes": {
+      "agent moved in": 0.0,
+      "other moved in": 1.0,
+      "both moved in": 0.0,
+      "same lane": 0.0
+     },
+     "per_policy": [
+      1.04e-06,
+      2e-06,
+      4e-06,
+      5.199999999999999e-06,
+      0.0
+     ]
+    }
+   }
+  }
+ },
+ "allowed_share": {
+  "states": 60000,
+  "share_changing_lanes": 0.013216666666666666,
+  "rss": {
+   "slower": 1.0,
+   "keep": 0.8855666666666666,
+   "faster": 0.2192,
+   "left": 0.028,
+   "right": 0.02685
+  },
+  "reach": {
+   "slower": 1.0,
+   "keep": 0.8247,
+   "faster": 0.20583333333333334,
+   "left": 0.029183333333333332,
+   "right": 0.02745
+  },
+  "exact": {
+   "slower": 1.0,
+   "keep": 0.8875333333333333,
+   "faster": 0.22421666666666668,
+   "left": 0.03025,
+   "right": 0.028883333333333334
+  }
+ }
+}

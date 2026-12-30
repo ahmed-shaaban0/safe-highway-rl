@@ -151,3 +151,32 @@ Open problems:
 - The cross-entropy method found no collision of the default shield. One shifted normal distribution does not describe the way there.
 - After an emergency stop, other cars collided with each other in one splitting run of penalty 100.
 - How often real drivers brake to a stop is not known here, so the result per stop is not a rate per 100 km.
+
+## 2026-12-30: the reachable set (milestone 6)
+
+Done:
+- `highway/reach.py`: the smallest safe gaps on a grid of speeds (0.05 m/s), with the steps of the simulator. A car ahead that stays: dynamic programming over the agent's actions. The lane being left: the same, for the 1.5 s that the change lasts. A car behind: a table of the RSS worst case. Tests check the safe states without the tables, in small time steps and in the simulator, and compare grids.
+- `scripts/reach_experiments.py` (480 runs on test traffic), `scripts/reach_safety.py` (about 40 minutes on 4 cores) and `scripts/analyse_reach.py`. Results in `results/part2/`, figure `docs/reach_sets.png`.
+- `scripts/repeat_rows.py` now covers the new files. 8 random rows of each of the four row files came out exactly as stored.
+
+What the sets look like:
+- For a car ahead that stays, the set is the RSS set: within 1 cm on the grid points, except near the top speed, where RSS does not know the agent's limit. The best the agent can do is to brake, which is what the RSS formula assumes. The same holds for a car behind, where the agent is taken to brake.
+- Only the lane being left differs. At 25 m/s behind a car at the same speed, a change needs 7 m instead of 52 m.
+
+First answer to H5 (training density, policies of "shield in training", by the rules in plan2): wrong.
+- Speed: 23.45 against 23.43 m/s with RSS, 0.016 more (0.007 to 0.024). Needed were 0.44, half of the 0.87 that RSS loses against penalty 100.
+- Safety holds: no collision on the test episodes, nor in the plain simulation at training density (281,000 km), in dense or aggressive traffic. With an emergency stop the probability per stop is 2.4 in a million (1.0 to 5.1), RSS 2.9 (1.0 to 8.1).
+- On the same states a change to the left is allowed in 2.9 % instead of 2.8 %. Speeding up is almost always decided by the car ahead in the own lane, where nothing changed.
+
+Controls:
+- The grid rounds to the safe side and so asks for up to 1 m more than the exact set. Followers drive right at the limit, so "keep" is allowed in 82 % of the states instead of 89 %. The same sets without a grid were added after this showed, and gain 0.029 m/s (0.017 to 0.041). The verdict does not depend on the grid. The grid sets do not lie inside the RSS sets by up to that metre; the exact ones do.
+- The smallest gap of 1 m of RSS explains 0.001 m/s.
+
+Worse than RSS:
+- With noisy sensors the new shield had 2.4 collisions per 100 km against 0.47 (0.93 for RSS without its 1 m, 1.3 for the new shield with it), and with penalty 30 0.25 against 0. Less room is left for errors. This matters for milestone 7, which should try both shields.
+
+Open problems:
+- The estimate with an emergency stop rests on 10 starts.
+- Changing lanes as a way out of a crash is not part of the sets; that needs the three cars in one state.
+- The new shield assumes, like RSS, that the car ahead stays in its lane. A car that moves over while the agent is close behind it is outside both guarantees.
+

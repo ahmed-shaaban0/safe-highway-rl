@@ -60,7 +60,7 @@ Written after the sets were computed and after one trial on development traffic 
 ## Milestones
 
 - [x] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.
-- [ ] **6. The reachable set.** Computation, the new shield, tests, comparison with RSS at test time, picture of both sets, first answer to H5.
+- [x] **6. The reachable set.** Computation, the new shield, tests, comparison with RSS at test time, picture of both sets, first answer to H5.
 - [ ] **7. Noisy sensors.** Tracker, margins, noise levels and missed detections, tests, first answer to H6.
 - [ ] **8. Learning again.** Varied training, quantile critic and tail objective, training with the new shield, tests, first answers to H7 and H8.
 - [ ] **9. Final runs and second report.** All final methods with five seeds in all conditions and in `highway-env`, rare-event rates for each, a six-page report `paper/report2.typ` and `paper/report2.pdf`, README with both parts, every number checked against the result files.
