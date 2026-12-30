@@ -48,6 +48,15 @@ Written after trial runs on development episodes and before the final runs.
 - **Added: an emergency stop.** In the trials the shielded driver never crashed, and splitting found no way to a crash. No driver of this simulator ever brakes to a stop without a reason, which is the case the shield is built for. A second scenario therefore lets one random car of the 44 others brake at 8 m/s² to a stop at a random time of the episode and then drive on. It is run with penalty 100 and with the shield, which assumes a front car braking at 8, 7 or 4 m/s². Its result is a probability per stop and not a rate per 100 km, because nothing here says how often such stops happen. A collision found only there does not count as a collision in the traffic of the first part.
 - **Cause.** The car that the agent hits, or that hits it, is followed back to where the two began to share a lane. If this is less than 10 s before the impact, the cause is the one that changed lane, otherwise "same lane". "Most" means more than half of the estimated probability.
 
+## How H5 is decided (fixed on 30 December 2026)
+
+Written after the sets were computed and after one trial on development traffic (seed 4000, one training seed), which showed almost no gain in speed, and before any run on test traffic.
+
+- **The claim.** At training density, the policies of "shield in training" drive the test episodes of the first part once with the RSS shield (the stored rows) and once with the shield from the reachable sets. No policy is trained again here.
+- **Speed.** The loss of the RSS shield is the mean speed of penalty 100 without a shield minus that of "shield in training". H5 asks for at least half of it back.
+- **Safety.** The interval over training seeds of the difference in collisions per 100 km lies within 0.1 of zero. Two shields without a collision give an interval of no width, so the new shield also gets the plain simulation of the first answer to H4: the same 200,000 starts at training density and 100,000 each in dense and aggressive traffic. With an emergency stop it gets the same plain starts and splitting; this is reported and is not part of the verdict.
+- **Controls.** The RSS shield without its smallest gap of 1 m, and the new shield with that gap, to separate the margin from the sets. Also penalties 1, 30 and 100 under both shields, all six conditions, and assumed braking of 6, 5 and 4 m/s².
+
 ## Milestones
 
 - [x] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.
