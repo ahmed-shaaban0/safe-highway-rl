@@ -177,6 +177,46 @@ class Reach:
         return mask
 
 
+class Exact(Reach):
+    """The same sets without a grid, by moving the cars for every state.
+
+    The best the agent can do after the first decision is to brake, so the
+    sets need no search here. This shows what the rounding of `Reach` costs.
+    """
+
+    def __init__(self, rules=RSS(), min_gap=0.0):
+        self.rules = rules
+        self.min_gap = min_gap
+
+    def front_need(self, v, front_v, action, periods=0):
+        brake = self.rules.front_brake
+        peak, closed, v, front_v = move(v, front_v, ACTION_ACCEL[action],
+                                        -brake, V_MAX)
+        longest = max(V_MAX / self.rules.ego_brake, TOP / brake)
+        forever = int(np.ceil(longest / DT)) + 1  # until both stand
+
+        def braking(steps):
+            return move(v, front_v, -self.rules.ego_brake, -brake, V_MAX,
+                        steps)[0]
+
+        # `periods` may differ from row to row, as in the tables.
+        later = braking(forever)
+        for k in range(1, CHANGE_PERIODS + 1):
+            later = np.where(np.equal(periods, k),
+                             braking((k - 1) * SUBSTEPS), later)
+        return np.maximum(peak, closed + later)
+
+    def behind_need(self, back_v, v):
+        rules = self.rules
+        peak, closed, back_v, v = move(
+            back_v, v, rules.rear_accel, -rules.ego_brake, np.inf,
+            round(rules.response / DT))
+        longest = TOP / min(rules.rear_brake, rules.ego_brake)
+        later = move(back_v, v, -rules.rear_brake, -rules.ego_brake, np.inf,
+                     int(np.ceil(longest / DT)) + 1)[0]
+        return np.maximum(peak, closed + later)
+
+
 @lru_cache(maxsize=8)
 def reach_shield(front_brake=RSS.front_brake, min_gap=0.0):
     """The tables for one assumed braking of the car ahead, built once."""

@@ -22,6 +22,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import numpy as np  # noqa: E402
 import rare_events  # noqa: E402
+import reach_experiments  # noqa: E402
+import reach_safety  # noqa: E402
 import run_experiments  # noqa: E402
 
 
@@ -37,6 +39,24 @@ def repeat_experiment(row):
     return {name: f"{totals[name]:.8g}" for name in run_experiments.TOTALS}
 
 
+def repeat_reach(row):
+    job = (row["condition"], row["method"], row["shield"],
+           float(row["front_brake"]), int(row["seed"]))
+    _, totals = reach_experiments.run(job)
+    return {name: f"{totals[name]:.8g}" for name in reach_experiments.TOTALS}
+
+
+def repeat_safety(row):
+    number = next(n for n in reach_safety.FORMS
+                  if rare_events.FORMS[n][0] == row["scene"])
+    plans = json.loads(reach_safety.PLANS.read_text())
+    _, sums = reach_safety.run(
+        (number, int(row["seed"]), row["estimator"], int(row["chunk"]),
+         int(row["rows"]), plans[row["seed"]]))
+    return {k: f"{x:.10g}" for k, x in zip(rare_events.SUMS, sums,
+                                           strict=True)}
+
+
 def repeat_rare(row):
     form = (row["scene"], row["method"], float(row["front_brake"]))
     number = [f[:3] for f in rare_events.FORMS].index(form)
@@ -50,7 +70,9 @@ def repeat_rare(row):
 
 
 FILES = {"experiments.csv": repeat_experiment,
-         "part2/rare_events.csv": repeat_rare}
+         "part2/rare_events.csv": repeat_rare,
+         "part2/reach.csv": repeat_reach,
+         "part2/reach_safety.csv": repeat_safety}
 
 
 def check(job):

@@ -11,7 +11,13 @@ import pytest
 
 from highway import Action, Traffic, VecHighway
 from highway.physics import ACTION_ACCEL, CAR_LENGTH, DT, SUBSTEPS, V_MAX
-from highway.reach import CHANGE_PERIODS, LONGITUDINAL, Reach, reach_shield
+from highway.reach import (
+    CHANGE_PERIODS,
+    LONGITUDINAL,
+    Exact,
+    Reach,
+    reach_shield,
+)
 from highway.shield import RSS, allowed_actions, safe_gap
 from tests.scenes import hold, scene
 from tests.test_shield import smallest_gap, traffic_states
@@ -116,6 +122,25 @@ def test_allows_what_rss_allows_with_one_metre_less_room():
     assert reach.any(1).all()
     assert not (rss & ~reach)[rss.sum(1) > 1].any()
     assert (reach & ~allowed_actions(obs)).any()
+
+
+@pytest.mark.parametrize("periods", [0, 1, 2, CHANGE_PERIODS])
+def test_the_grid_lies_within_a_metre_above_the_exact_sets(periods):
+    v, w = states()
+    for action in LONGITUDINAL:
+        excess = (reach_shield().front_need(v, w, action, periods)
+                  - Exact().front_need(v, w, action, periods))
+        assert -0.01 < excess.min() and excess.max() < 1.0
+    excess = reach_shield().behind_need(w, v) - Exact().behind_need(w, v)
+    assert -0.01 < excess.min() and excess.max() < 1.0
+
+
+def test_without_a_grid_the_shield_allows_at_least_as_much():
+    obs = traffic_states().astype(float)
+    grid = reach_shield().allowed_actions(obs)
+    exact = Exact().allowed_actions(obs)
+    # Where nothing is safe both leave SLOWER, which the other may not need.
+    assert not (grid & ~exact)[grid.sum(1) > 1].any()
 
 
 def change_scene(gap, speed=25.0, lead_speed=25.0):
