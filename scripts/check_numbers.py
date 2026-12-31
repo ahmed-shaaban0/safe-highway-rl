@@ -29,9 +29,12 @@ NAMES = ("H1", "H2", "H3", "m/s²")
 
 def claims(n):
     """Every piece of README.md with a number, rebuilt from the results."""
-    speed = {(r["density"], r["policy"]): r["decisions_per_second"]
-             for r in json.loads((report.RESULTS / "speed.json").read_text())
-             ["results"]}
+    speed = {
+        (r["density"], r["policy"]): r["decisions_per_second"]
+        for r in json.loads((report.RESULTS / "speed.json").read_text())[
+            "results"
+        ]
+    }
     hard = n["rss.front_brake"]
     soft = n["rss.rear_brake"]
 
@@ -95,17 +98,20 @@ def digits_left(text):
     text = re.sub(r"per\s+100 km", "", text)  # a unit, maybe over two lines
     for name in NAMES:
         text = text.replace(name, "")
-    return [line.strip() for line in text.split("\n")
-            if re.search(r"[0-9]", line)]
+    return [
+        line.strip() for line in text.split("\n") if re.search(r"[0-9]", line)
+    ]
 
 
 def check_readme(n, errors):
     text = (ROOT / "README.md").read_text()
     data = analyse.per_seed(
         analyse.read(report.RESULTS / "experiments.csv"),
-        ("condition", "method", "shield", "front_brake"))
+        ("condition", "method", "shield", "front_brake"),
+    )
     transfer = analyse.per_seed(
-        analyse.read(report.RESULTS / "transfer.csv"), ("method", "shield"))
+        analyse.read(report.RESULTS / "transfer.csv"), ("method", "shield")
+    )
     block = analyse.results_block(data, transfer)
     if block not in text:
         errors.append("README tables differ from the result files")
@@ -135,8 +141,9 @@ def check_report(errors):
     body = re.sub(r'#v\("[^"]*"\)|results-table\([^\n]*|@\w+', "", body)
     body = re.sub(r"(width|size|clearance): [0-9.]+(pt|em|%)", "", body)
     # Names of settings may be typed, if the setting exists.
-    body = re.sub(r"([Pp]enalty|penalties of)( of)?\s+(100|10|30|1|3|5)\b", "",
-                  body)
+    body = re.sub(
+        r"([Pp]enalty|penalties of)( of)?\s+(100|10|30|1|3|5)\b", "", body
+    )
     body = re.sub(r"target\s+(0\.5|10|2)\b", "", body)
     errors += [f"typed number in report: {x}" for x in digits_left(body)]
 

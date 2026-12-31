@@ -48,18 +48,20 @@ def read_obs(obs, lanes=3):
     obs = np.asarray(obs, np.float64)
     n = len(obs)
     v = obs[:, 0] * V_MAX
-    lane = obs[:, 1:1 + lanes].argmax(1)
+    lane = obs[:, 1 : 1 + lanes].argmax(1)
     progress = obs[:, 1 + lanes]
 
-    cars = obs[:, 2 + lanes:].reshape(n, lanes, 4)
+    cars = obs[:, 2 + lanes :].reshape(n, lanes, 4)
     front_gap = cars[:, :, 0] * VIEW
     back_gap = cars[:, :, 2] * VIEW
     front_rel, back_rel = cars[:, :, 1], cars[:, :, 3]
     # A relative speed at the clipping limit can be anything beyond it.
-    front_v = np.where(front_rel <= -1.0, 0.0,
-                       v[:, None] + front_rel * SPEED_SCALE)
-    back_v = np.where(back_rel >= 1.0, V_MAX,
-                      v[:, None] + back_rel * SPEED_SCALE)
+    front_v = np.where(
+        front_rel <= -1.0, 0.0, v[:, None] + front_rel * SPEED_SCALE
+    )
+    back_v = np.where(
+        back_rel >= 1.0, V_MAX, v[:, None] + back_rel * SPEED_SCALE
+    )
     front_v = np.clip(front_v, 0.0, None)
     back_v = np.clip(back_v, 0.0, None)
     return n, v, lane, progress, front_gap, back_gap, front_v, back_v
@@ -72,34 +74,53 @@ def allowed_actions(obs, lanes=3, rss=RSS()):
     action is safe, only SLOWER is allowed.
     """
     n, v, lane, progress, front_gap, back_gap, front_v, back_v = read_obs(
-        obs, lanes)
+        obs, lanes
+    )
     rows = np.arange(n)
     changing = progress != 0
     # The lane being left; the car still occupies it.
     other = np.clip(lane + np.sign(progress).astype(int), 0, lanes - 1)
 
     def front_safe(target, accel):
-        need = safe_gap(v, front_v[rows, target], accel, rss.ego_brake,
-                        rss.front_brake, rss.response)
+        need = safe_gap(
+            v,
+            front_v[rows, target],
+            accel,
+            rss.ego_brake,
+            rss.front_brake,
+            rss.response,
+        )
         return front_gap[rows, target] > np.maximum(need, rss.min_gap)
 
     def back_safe(target):
         # The car ahead of the follower is the agent.
-        need = safe_gap(back_v[rows, target], v, rss.rear_accel,
-                        rss.rear_brake, rss.ego_brake, rss.response)
+        need = safe_gap(
+            back_v[rows, target],
+            v,
+            rss.rear_accel,
+            rss.rear_brake,
+            rss.ego_brake,
+            rss.response,
+        )
         return back_gap[rows, target] > np.maximum(need, rss.min_gap)
 
     mask = np.zeros((n, len(Action)), bool)
     for action in (Action.SLOWER, Action.KEEP, Action.FASTER):
         accel = ACTION_ACCEL[action]
         mask[:, action] = front_safe(lane, accel) & (
-            ~changing | front_safe(other, accel))
+            ~changing | front_safe(other, accel)
+        )
     for action, side in ((Action.LEFT, 1), (Action.RIGHT, -1)):
         target = lane + side
         exists = (target >= 0) & (target < lanes)
         target = np.clip(target, 0, lanes - 1)
         # The change keeps the speed; during a change it cannot be asked for.
-        mask[:, action] = (exists & ~changing & front_safe(lane, 0.0)
-                           & front_safe(target, 0.0) & back_safe(target))
+        mask[:, action] = (
+            exists
+            & ~changing
+            & front_safe(lane, 0.0)
+            & front_safe(target, 0.0)
+            & back_safe(target)
+        )
     mask[~mask.any(1), Action.SLOWER] = True
     return mask

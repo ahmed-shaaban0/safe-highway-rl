@@ -57,7 +57,7 @@ class ScenarioRoad(VecHighway):
         parts = np.split(self.z[e], np.cumsum([lanes, 1, 1, lanes, 2, n, n]))
         extra, home, turn, offset, stop, place, index, drivers = parts
         counts = np.full(lanes, n // lanes)
-        counts[np.argsort(extra)[:n % lanes]] += 1
+        counts[np.argsort(extra)[: n % lanes]] += 1
         share = np.cumsum(counts) / n
         own = min(int(np.searchsorted(share, ndtr(home[0]))), lanes - 1)
         origin = ndtr(turn[0]) * length
@@ -75,10 +75,15 @@ class ScenarioRoad(VecHighway):
             # The agent stands at the origin; the first car of another lane
             # is anywhere within one spacing ahead of it.
             shift = 0.0 if k == own else ndtr(offset[k]) * spacing
-            x[here] = (origin + shift + spacing * np.arange(count)
-                       + jitter * (2.0 * ndtr(place[here]) - 1.0)) % length
-            v[here] = min(free / np.mean(traffic.headway),
-                          traffic.desired_speed[0])
+            x[here] = (
+                origin
+                + shift
+                + spacing * np.arange(count)
+                + jitter * (2.0 * ndtr(place[here]) - 1.0)
+            ) % length
+            v[here] = min(
+                free / np.mean(traffic.headway), traffic.desired_speed[0]
+            )
             lane[here] = k
             start += count
         # Drivers choose their lane changes in the order of their index.
@@ -88,11 +93,17 @@ class ScenarioRoad(VecHighway):
         cars.timer[e] = 0
         cars.cool[e] = 0
         cars.order[e] = np.argsort(cars.x[e], kind="stable")
-        ranges = (traffic.desired_speed, traffic.headway, traffic.accel,
-                  traffic.brake, traffic.politeness)
+        ranges = (
+            traffic.desired_speed,
+            traffic.headway,
+            traffic.accel,
+            traffic.brake,
+            traffic.politeness,
+        )
         u = ndtr(drivers.reshape(n, 5))[order]
-        for k, (name, (low, high)) in enumerate(zip(DRIVER, ranges,
-                                                    strict=True)):
+        for k, (name, (low, high)) in enumerate(
+            zip(DRIVER, ranges, strict=True)
+        ):
             values = getattr(cars, name)
             values[e] = low + (high - low) * u[:, k]
             values[e, 0] = AGENT_DRIVER[name]
@@ -119,20 +130,25 @@ def margins(cars, envs, length, stop_car, wait, out):
     for e in envs:
         best = length
         for i in range(1, x.shape[1]):
-            shared = (lane[e, i] == lane[e, 0] or lane[e, i] == old[e, 0]
-                      or old[e, i] == lane[e, 0] or old[e, i] == old[e, 0])
+            shared = (
+                lane[e, i] == lane[e, 0]
+                or lane[e, i] == old[e, 0]
+                or old[e, i] == lane[e, 0]
+                or old[e, i] == old[e, 0]
+            )
             if not shared:
                 continue
             ahead = (x[e, i] - x[e, 0]) % length
             for gap, rear, front, brake in (
-                    (ahead - CAR_LENGTH, v[e, 0], v[e, i], AGENT_BRAKE),
-                    (length - ahead - CAR_LENGTH, v[e, i], v[e, 0],
-                     HARD_BRAKE)):
+                (ahead - CAR_LENGTH, v[e, 0], v[e, i], AGENT_BRAKE),
+                (length - ahead - CAR_LENGTH, v[e, i], v[e, 0], HARD_BRAKE),
+            ):
                 needed = max(rear - front, 0.0) ** 2 / (2.0 * brake)
                 best = min(best, (gap - needed) / (rear + 5.0))
             if wait[e] < np.inf:
-                needed = (v[e, 0] ** 2 / (2.0 * AGENT_BRAKE)
-                          - v[e, i] ** 2 / (2.0 * HARD_BRAKE))
+                needed = v[e, 0] ** 2 / (2.0 * AGENT_BRAKE) - v[e, i] ** 2 / (
+                    2.0 * HARD_BRAKE
+                )
                 room = ahead - CAR_LENGTH - max(needed, 0.0)
                 missed = min(0.02 * wait[e], 0.1)
                 if i != stop_car[e]:
@@ -208,8 +224,13 @@ def run_episodes(z, choose, traffic=Traffic(), stop=False, watch=None):
     margin[cause != NO_CRASH] = CRASHED
     if watch:
         watch(road, everything, road.episode_steps)
-    return {"margin": margin, "cause": cause, "distance": distance,
-            "time": time, "others": others}
+    return {
+        "margin": margin,
+        "cause": cause,
+        "distance": distance,
+        "time": time,
+        "others": others,
+    }
 
 
 def record(z, choose, traffic=Traffic(), stop=False):
@@ -239,16 +260,24 @@ def crash_causes(states, length, window=10.0):
     moved in", or "same lane" if they shared it for `window` seconds or more.
     """
     lane, old, timer = states["lane"], states["old"], states["timer"]
-    shared = ((lane == lane[:, :, :1]) | (lane == old[:, :, :1])
-              | (old == lane[:, :, :1]) | (old == old[:, :, :1]))
+    shared = (
+        (lane == lane[:, :, :1])
+        | (lane == old[:, :, :1])
+        | (old == lane[:, :, :1])
+        | (old == old[:, :, :1])
+    )
     ahead = (states["x"][-1] - states["x"][-1][:, :1]) % length
     distance = np.minimum(ahead, length - ahead)
     distance[~shared[-1]] = np.inf
     distance[:, 0] = np.inf
     partners = distance.argmin(1)
     # The states of an episode after its crash are copies of the last one.
-    same = np.stack([(states["x"] == states["x"][-1]).all(2),
-                     (states["v"] == states["v"][-1]).all(2)]).all(0)
+    same = np.stack(
+        [
+            (states["x"] == states["x"][-1]).all(2),
+            (states["v"] == states["v"][-1]).all(2),
+        ]
+    ).all(0)
     since, causes = [], []
     for e, i in enumerate(partners):
         if distance[e, i] >= CAR_LENGTH:

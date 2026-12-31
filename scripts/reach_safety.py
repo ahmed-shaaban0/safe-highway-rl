@@ -39,8 +39,11 @@ ROWS = OUT / "reach_safety.csv"
 PLANS = OUT / "reach_safety_plans.json"
 # The forms of rare_events.py with the default RSS shield; the number of the
 # form there gives the random numbers.
-FORMS = [number for number, form in enumerate(rare_events.FORMS)
-         if form[1:3] == ("shield_1", 8.0)]
+FORMS = [
+    number
+    for number, form in enumerate(rare_events.FORMS)
+    if form[1:3] == ("shield_1", 8.0)
+]
 
 
 class Driver(rare_events.Driver):
@@ -56,30 +59,46 @@ def pilot(job):
     """Settings of splitting for one policy with an emergency stop."""
     number, seed = job
     drive = Driver("stop", seed)
-    plan, km = plan_splitting(drive, drive.dim, 1500,
-                              rare_events.random_numbers(number, seed, 0),
-                              part=drive.part)
-    return job, {"levels": plan.levels, "copies": plan.copies,
-                 "steps": plan.steps, "pilot_km": km}
+    plan, km = plan_splitting(
+        drive,
+        drive.dim,
+        1500,
+        rare_events.random_numbers(number, seed, 0),
+        part=drive.part,
+    )
+    return job, {
+        "levels": plan.levels,
+        "copies": plan.copies,
+        "steps": plan.steps,
+        "pilot_km": km,
+    }
 
 
 def run(job):
     number, seed, estimator, chunk, rows, plan = job
     scene = rare_events.FORMS[number][0]
     drive = Driver(scene, seed)
-    rng = rare_events.random_numbers(number, seed,
-                                     2 + list(CHUNK).index(estimator), chunk)
+    rng = rare_events.random_numbers(
+        number, seed, 2 + list(CHUNK).index(estimator), chunk
+    )
     if estimator == "splitting":
         settings = Splitting(plan["levels"], plan["copies"], plan["steps"])
-        values, _, z, roots = splitting(drive, drive.dim, rows, settings, rng,
-                                        drive.part)
+        values, _, z, roots = splitting(
+            drive, drive.dim, rows, settings, rng, drive.part
+        )
         worth = np.full(len(z), 1.0 / np.prod(settings.copies))
     else:
         shift = Shift(np.zeros(drive.dim), 1.0)
         values, _, z, roots = importance(drive, rows, shift, rng)
         worth = values[roots]
-    totals = [*summary(values), drive.km, drive.hours, drive.episodes, len(z),
-              len(np.unique(roots))]
+    totals = [
+        *summary(values),
+        drive.km,
+        drive.hours,
+        drive.episodes,
+        len(z),
+        len(np.unique(roots)),
+    ]
     others = drive.traffic_crashes
     types, causes, _ = drive.explain(z, worth)
     key = (scene, "shield_1", 8.0, seed, estimator, chunk)
@@ -112,8 +131,16 @@ def main():
                     for k in range(rows // chunk):
                         key = (scene, "shield_1", 8.0, seed, estimator, k)
                         if tuple(map(str, key)) not in done:
-                            jobs.append((number, seed, estimator, k, chunk,
-                                         plans[str(seed)]))
+                            jobs.append(
+                                (
+                                    number,
+                                    seed,
+                                    estimator,
+                                    k,
+                                    chunk,
+                                    plans[str(seed)],
+                                )
+                            )
         print(f"{len(jobs)} chunks to do, {len(done)} done", flush=True)
         new = not ROWS.exists()
         with open(ROWS, "a", newline="") as file:

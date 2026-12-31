@@ -52,8 +52,9 @@ def measure(density, policy):
         "policy": policy,
         "decisions_per_second": round(float(np.median(rates))),
         "runs": [round(rate) for rate in rates],
-        "mean_episode_decisions": round(REPEATS * STEPS * N_ENVS
-                                        / max(episodes, 1), 1),
+        "mean_episode_decisions": round(
+            REPEATS * STEPS * N_ENVS / max(episodes, 1), 1
+        ),
     }
 
 
@@ -61,9 +62,11 @@ def main():
     if hasattr(os, "sched_setaffinity"):
         os.sched_setaffinity(0, {min(os.sched_getaffinity(0))})
     measure(15.0, "random")  # compile and warm the caches
-    rows = [measure(density, policy)
-            for density in (7.5, 15.0, 22.5, 30.0)
-            for policy in ("keep", "random")]
+    rows = [
+        measure(density, policy)
+        for density in (7.5, 15.0, 22.5, 30.0)
+        for policy in ("keep", "random")
+    ]
     result = {
         "cpu": cpu_name(),
         "python": platform.python_version(),
@@ -75,7 +78,8 @@ def main():
         "results": rows,
     }
     (ROOT / "results" / "speed.json").write_text(
-        json.dumps(result, indent=2) + "\n")
+        json.dumps(result, indent=2) + "\n"
+    )
     for row in rows:
         print(row["density"], row["policy"], row["decisions_per_second"])
 

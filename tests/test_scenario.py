@@ -25,11 +25,23 @@ def features(road):
     obs = road._observe(np.arange(road.n_envs))
     ahead = (cars.x - cars.x[:, :1]) % road.traffic.length
     lanes = [np.sort((cars.lane == k).sum(1)) for k in range(3)]
-    return np.column_stack([
-        cars.x[:, 0], cars.v[:, 0], cars.lane[:, 0], obs[:, 5:],
-        np.sort(ahead, 1)[:, 1:6], cars.v0[:, 1], cars.headway[:, 2],
-        cars.accel[:, 3], cars.brake[:, 4], cars.polite[:, 5], *lanes,
-        cars.v.mean(1), (cars.lane[:, 1] == cars.lane[:, 0])])
+    return np.column_stack(
+        [
+            cars.x[:, 0],
+            cars.v[:, 0],
+            cars.lane[:, 0],
+            obs[:, 5:],
+            np.sort(ahead, 1)[:, 1:6],
+            cars.v0[:, 1],
+            cars.headway[:, 2],
+            cars.accel[:, 3],
+            cars.brake[:, 4],
+            cars.polite[:, 5],
+            *lanes,
+            cars.v.mean(1),
+            (cars.lane[:, 1] == cars.lane[:, 0]),
+        ]
+    )
 
 
 def largest_gap(a, b):
@@ -64,10 +76,11 @@ def test_episodes_repeat_and_do_not_depend_on_the_batch(stop):
 
     z = np.random.default_rng(7).standard_normal((30, ScenarioRoad().dim))
     together = run_episodes(z, choose, stop=stop)
-    alone = [run_episodes(z[k:k + 1], choose, stop=stop) for k in range(30)]
+    alone = [run_episodes(z[k : k + 1], choose, stop=stop) for k in range(30)]
     for name, values in together.items():
         np.testing.assert_array_equal(
-            values, np.concatenate([a[name] for a in alone]))
+            values, np.concatenate([a[name] for a in alone])
+        )
     crashed = together["cause"] != NO_CRASH
     assert 0 < crashed.sum() < 30
     np.testing.assert_array_equal(together["margin"] == CRASHED, crashed)
@@ -90,8 +103,14 @@ def test_noise_is_refused():
 
 def margin_of(cars, wait=np.inf, stop_car=1):
     out = np.full(1, 1000.0)
-    margins(scene(cars).cars, np.arange(1), 1000.0, np.array([stop_car]),
-            np.array([wait]), out)
+    margins(
+        scene(cars).cars,
+        np.arange(1),
+        1000.0,
+        np.array([stop_car]),
+        np.array([wait]),
+        out,
+    )
     return out[0]
 
 
@@ -123,10 +142,12 @@ def test_emergency_stop_brakes_fully_and_drives_on():
     def watch(road, running, step):
         found["car"], found["step"] = road.stop_car, road.stop_step
         found.setdefault("v", []).append(
-            road.cars.v[rows, road.stop_car].copy())
+            road.cars.v[rows, road.stop_car].copy()
+        )
 
-    outcome = run_episodes(z, lambda obs: np.zeros(len(obs), int), stop=True,
-                           watch=watch)
+    outcome = run_episodes(
+        z, lambda obs: np.zeros(len(obs), int), stop=True, watch=watch
+    )
     assert (found["car"] > 0).all() and len(set(found["car"])) > 5
     assert outcome["others"].sum() == 0
     speed = np.array(found["v"])
@@ -139,11 +160,14 @@ def test_emergency_stop_brakes_fully_and_drives_on():
         assert stands - start <= np.ceil(speed[start, e] / 4.0) + 1
 
 
-@pytest.mark.parametrize("change, action, cause", [
-    (None, Action.LEFT, "agent moved in"),
-    ("other", Action.KEEP, "other moved in"),
-    (None, Action.FASTER, "same lane"),
-])
+@pytest.mark.parametrize(
+    "change, action, cause",
+    [
+        (None, Action.LEFT, "agent moved in"),
+        ("other", Action.KEEP, "other moved in"),
+        (None, Action.FASTER, "same lane"),
+    ],
+)
 def test_crash_causes(change, action, cause):
     """Two cars; the one ahead is much slower and in the lane named."""
     lane = {"agent moved in": 1, "other moved in": 1, "same lane": 0}[cause]
@@ -155,8 +179,12 @@ def test_crash_causes(change, action, cause):
             env.cars.lane[0, 1], env.cars.timer[0, 1] = 0, 15
         for name, rows in states.items():
             rows.append(getattr(env.cars, name).copy())
-        env._run(np.array([action if step == 1 else Action.KEEP]),
-                 np.arange(1), False, False)
+        env._run(
+            np.array([action if step == 1 else Action.KEEP]),
+            np.arange(1),
+            False,
+            False,
+        )
         if env._out[0, 0]:
             break
     assert env._out[0, 0] > 0

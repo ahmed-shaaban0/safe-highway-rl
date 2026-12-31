@@ -36,8 +36,17 @@ def evaluate(path, shield, sampled, n_envs=N_ENVS, rounds=ROUNDS):
     obs = env.reset()
     rows = np.arange(n_envs)
     totals = dict.fromkeys(
-        ("distance", "time", "close_time", "lane_change", "crash", "blocked",
-         "decisions"), 0.0)
+        (
+            "distance",
+            "time",
+            "close_time",
+            "lane_change",
+            "crash",
+            "blocked",
+            "decisions",
+        ),
+        0.0,
+    )
     done = np.zeros(n_envs, np.int64)
     while (done < rounds).any():
         running = done < rounds
@@ -73,16 +82,20 @@ def evaluate(path, shield, sampled, n_envs=N_ENVS, rounds=ROUNDS):
 def run(job):
     path, shield, sampled = job
     method, seed = path.stem.rsplit("_s", 1)
-    return {"method": method, "seed": int(seed), "shield": shield,
-            "actions": "sampled" if sampled else "most likely",
-            **evaluate(path, shield, sampled)}
+    return {
+        "method": method,
+        "seed": int(seed),
+        "shield": shield,
+        "actions": "sampled" if sampled else "most likely",
+        **evaluate(path, shield, sampled),
+    }
 
 
 def main():
     jobs = []
     for path in sorted((RESULTS / "policies").glob("*.npz")):
         trained_with = path.stem.startswith("shield")
-        for shield in ([True] if trained_with else [False, True]):
+        for shield in [True] if trained_with else [False, True]:
             jobs += [(path, shield, sampled) for sampled in (False, True)]
     with Pool(os.cpu_count()) as pool:
         rows = pool.map(run, jobs, chunksize=1)
@@ -97,15 +110,25 @@ def summarise(rows):
     for row in rows:
         key = (row["method"], row["shield"], row["actions"])
         groups.setdefault(key, []).append(row)
-    print("method, shield, actions: collisions/100 km, speed, "
-          "share of decisions blocked (seeds)")
+    print(
+        "method, shield, actions: collisions/100 km, speed, "
+        "share of decisions blocked (seeds)"
+    )
     for (method, shield, actions), group in sorted(groups.items()):
-        mean = {name: np.mean([r[name] for r in group]) for name in
-                ("collisions_per_100_km", "mean_speed_m_s", "shield_share")}
-        print(f"{method:14s} {shield!s:5s} {actions:11s} "
-              f"{mean['collisions_per_100_km']:8.2f} "
-              f"{mean['mean_speed_m_s']:6.2f} {mean['shield_share']:6.3f} "
-              f"({len(group)})")
+        mean = {
+            name: np.mean([r[name] for r in group])
+            for name in (
+                "collisions_per_100_km",
+                "mean_speed_m_s",
+                "shield_share",
+            )
+        }
+        print(
+            f"{method:14s} {shield!s:5s} {actions:11s} "
+            f"{mean['collisions_per_100_km']:8.2f} "
+            f"{mean['mean_speed_m_s']:6.2f} {mean['shield_share']:6.3f} "
+            f"({len(group)})"
+        )
 
 
 if __name__ == "__main__":

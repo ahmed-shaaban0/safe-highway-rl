@@ -10,17 +10,30 @@ from highway.transfer import HighwayEnvRoad, lane_index
 IDMVehicle = pytest.importorskip("highway_env.vehicle.behavior").IDMVehicle
 
 # (position, speed, lane counted from the right); the agent is first.
-CARS = [(500, 25, 1), (540, 20, 1), (470, 28, 1), (503, 22, 0),
-        (430, 30, 0), (650, 24, 2), (300, 26, 2)]
+CARS = [
+    (500, 25, 1),
+    (540, 20, 1),
+    (470, 28, 1),
+    (503, 22, 0),
+    (430, 30, 0),
+    (650, 24, 2),
+    (300, 26, 2),
+]
 
 
 def built(cars):
     """A highway-env road with exactly these cars."""
     road = HighwayEnvRoad(0, warmup_s=0)
     road.road.vehicles = [
-        IDMVehicle(road.road, [x, (2 - lane) * 4.0], speed=v,
-                   target_speed=30.0, enable_lane_change=False)
-        for x, v, lane in cars]
+        IDMVehicle(
+            road.road,
+            [x, (2 - lane) * 4.0],
+            speed=v,
+            target_speed=30.0,
+            enable_lane_change=False,
+        )
+        for x, v, lane in cars
+    ]
     road.agent = road.road.vehicles[0]
     road._take_over()
     return road

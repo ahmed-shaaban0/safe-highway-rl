@@ -43,8 +43,14 @@ METHODS |= {f"lagrangian_{t}": {"target_per_100_km": t} for t in (2, 10)}
 METHODS["lagrangian_05"] = {"target_per_100_km": 0.5}
 METHODS["shield_1"] = {"crash_penalty": 1, "shield": True}
 
-FIELDS = ("decisions", "collisions_per_100_km", "mean_speed_m_s",
-          "lane_changes_per_km", "shield_share", "multiplier")
+FIELDS = (
+    "decisions",
+    "collisions_per_100_km",
+    "mean_speed_m_s",
+    "lane_changes_per_km",
+    "shield_share",
+    "multiplier",
+)
 
 
 def cost_limit(per_100_km):
@@ -79,37 +85,52 @@ def run(name, seed, steps=STEPS):
         agent = PPO(17, 5, config, seed=seed)
         rows = []
     # Every update stands on its own traffic after a restart.
-    env = VecHighway(N_ENVS, seed=seed, crash_penalty=penalty,
-                     first_env=len(rows) * N_ENVS)
+    env = VecHighway(
+        N_ENVS, seed=seed, crash_penalty=penalty, first_env=len(rows) * N_ENVS
+    )
     start = time.time()
     for k in range(len(rows), updates):
         data, stats = agent.collect(env, mask_fn)
         agent.update(data, k / updates)
         km = stats["distance"] / 1000.0
         decisions = data["reward"].size
-        rows.append((
-            (k + 1) * decisions,
-            100.0 * stats["crashes"] / km,
-            stats["distance"] / (0.5 * decisions),
-            stats["lane_changes"] / km,
-            stats["intervened"] / decisions,
-            agent.multiplier if target is not None else penalty,
-        ))
+        rows.append(
+            (
+                (k + 1) * decisions,
+                100.0 * stats["crashes"] / km,
+                stats["distance"] / (0.5 * decisions),
+                stats["lane_changes"] / km,
+                stats["intervened"] / decisions,
+                agent.multiplier if target is not None else penalty,
+            )
+        )
         if (k + 1) % 25 == 0 or k + 1 == updates:
             state_path.write_bytes(pickle.dumps((agent, rows)))
             write_curve(curve_path, rows)
             recent = rows[-10:]
-            print(f"{name} s{seed} {k + 1}/{updates}",
-                  " ".join(f"{sum(r[i] for r in recent) / len(recent):.2f}"
-                           for i in range(1, 6)),
-                  f"{time.time() - start:.0f}s", flush=True)
+            print(
+                f"{name} s{seed} {k + 1}/{updates}",
+                " ".join(
+                    f"{sum(r[i] for r in recent) / len(recent):.2f}"
+                    for i in range(1, 6)
+                ),
+                f"{time.time() - start:.0f}s",
+                flush=True,
+            )
 
     Policy(agent.actor).save(policy_path)
-    settings = {"method": name, "seed": seed, "decisions": rows[-1][0],
-                "n_envs": N_ENVS, **spec, **vars(config),
-                "seconds": round(time.time() - start)}
+    settings = {
+        "method": name,
+        "seed": seed,
+        "decisions": rows[-1][0],
+        "n_envs": N_ENVS,
+        **spec,
+        **vars(config),
+        "seconds": round(time.time() - start),
+    }
     curve_path.with_suffix(".json").write_text(
-        json.dumps(settings, indent=2) + "\n")
+        json.dumps(settings, indent=2) + "\n"
+    )
     state_path.unlink()
     return f"{name} seed {seed}: done in {time.time() - start:.0f} s"
 

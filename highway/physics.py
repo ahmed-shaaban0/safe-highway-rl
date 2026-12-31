@@ -56,8 +56,15 @@ def idm(v, v0, headway, accel, brake, gap, lead_v):
 @njit(cache=True)
 def car_accel(cars, e, i, gap, lead_v):
     """IDM acceleration of car i in environment e."""
-    return idm(cars.v[e, i], cars.v0[e, i], cars.headway[e, i],
-               cars.accel[e, i], cars.brake[e, i], gap, lead_v)
+    return idm(
+        cars.v[e, i],
+        cars.v0[e, i],
+        cars.headway[e, i],
+        cars.accel[e, i],
+        cars.brake[e, i],
+        gap,
+        lead_v,
+    )
 
 
 @njit(cache=True)
@@ -262,8 +269,18 @@ def find_crashes(cars, e, lead, dist):
 
 
 @njit(cache=True)
-def step_envs(cars, actions, envs, length, lanes, substeps, rule_agent,
-              agent_changes, rule_brake, out):
+def step_envs(
+    cars,
+    actions,
+    envs,
+    length,
+    lanes,
+    substeps,
+    rule_agent,
+    agent_changes,
+    rule_brake,
+    out,
+):
     """Advance the listed environments by `substeps` physics steps.
 
     A rule-based agent brakes with at most `rule_brake`.
@@ -315,7 +332,8 @@ def step_envs(cars, actions, envs, length, lanes, substeps, rule_agent,
         if cause == NO_CRASH:
             first = 0 if rule_agent and agent_changes else 1
             lane_decisions(
-                cars, e, first, length, lanes, front, front_d, back, back_d)
+                cars, e, first, length, lanes, front, front_d, back, back_d
+            )
             if first == 0 and cars.timer[e, 0] == CHANGE_STEPS:
                 changed = 1
         out[e, 0] = cause
@@ -349,8 +367,10 @@ def observe(cars, length, lanes, view, speed_scale, out):
         row[1 + lanes] = side * cars.timer[e, 0] / CHANGE_STEPS
         k = 2 + lanes
         for lane in range(lanes):
-            for car, d in ((front[lane], front_d[lane]),
-                           (back[lane], back_d[lane])):
+            for car, d in (
+                (front[lane], front_d[lane]),
+                (back[lane], back_d[lane]),
+            ):
                 if car < 0:
                     row[k], row[k + 1] = 1.0, 0.0
                 else:

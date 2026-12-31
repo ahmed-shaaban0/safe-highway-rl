@@ -55,8 +55,9 @@ MODELS = [(line, LINE), (brake, brake_probability())]
 @pytest.mark.parametrize("score, truth", MODELS)
 def test_splitting_finds_the_known_probability(score, truth):
     plan, _ = plan_splitting(score, DIM, 2000, np.random.default_rng(0))
-    values, cost, events, _ = splitting(score, DIM, 40_000, plan,
-                                        np.random.default_rng(1))
+    values, cost, events, _ = splitting(
+        score, DIM, 40_000, plan, np.random.default_rng(1)
+    )
     error = standard_error(values)
     assert abs(values.mean() - truth) < 3 * error
     assert error < 0.15 * truth
@@ -66,8 +67,9 @@ def test_splitting_finds_the_known_probability(score, truth):
 @pytest.mark.parametrize("score, truth", MODELS)
 def test_importance_sampling_finds_the_known_probability(score, truth):
     shift, _ = fit_shift(score, DIM, 4000, np.random.default_rng(0))
-    values, _, events, _ = importance(score, 40_000, shift,
-                                      np.random.default_rng(1))
+    values, _, events, _ = importance(
+        score, 40_000, shift, np.random.default_rng(1)
+    )
     error = standard_error(values)
     assert abs(values.mean() - truth) < 3 * error
     assert error < 0.15 * truth
@@ -84,8 +86,10 @@ def test_splitting_is_unbiased_and_its_interval_covers():
     # The error taken from the starting rows matches the spread of the runs.
     claimed = np.sqrt(np.mean([standard_error(v) ** 2 for v in runs]))
     assert claimed == pytest.approx(means.std(ddof=1), rel=0.2)
-    covered = [low <= LINE <= high
-               for _, low, high in (interval(*summary(v)) for v in runs)]
+    covered = [
+        low <= LINE <= high
+        for _, low, high in (interval(*summary(v)) for v in runs)
+    ]
     assert np.mean(covered) > 0.9
 
 
@@ -93,8 +97,11 @@ def test_weights_average_to_one():
     shift = Shift(np.array([1.5, 0.0, -0.5]), 0.1)
     rng = np.random.default_rng(4)
     values, *_ = importance(
-        lambda z: (np.full(len(z), -np.inf), np.ones(len(z))), 100_000, shift,
-        rng)
+        lambda z: (np.full(len(z), -np.inf), np.ones(len(z))),
+        100_000,
+        shift,
+        rng,
+    )
     assert abs(values.mean() - 1.0) < 3 * standard_error(values)
     assert weights(np.zeros((1, 3)), Shift(np.zeros(3), 0.1))[0] == 1.0
 
@@ -126,10 +133,12 @@ def test_moves_keep_the_distribution():
 
 def test_splitting_with_a_part_is_unbiased():
     part = slice(0, 2)
-    plan, _ = plan_splitting(brake, DIM, 2000, np.random.default_rng(6),
-                             part=part)
-    values, *_ = splitting(brake, DIM, 40_000, plan,
-                           np.random.default_rng(7), part)
+    plan, _ = plan_splitting(
+        brake, DIM, 2000, np.random.default_rng(6), part=part
+    )
+    values, *_ = splitting(
+        brake, DIM, 40_000, plan, np.random.default_rng(7), part
+    )
     error = standard_error(values)
     assert abs(values.mean() - brake_probability()) < 3 * error
     assert error < 0.15 * brake_probability()

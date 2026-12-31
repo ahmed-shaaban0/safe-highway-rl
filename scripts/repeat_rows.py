@@ -33,28 +33,45 @@ def read(path):
 
 
 def repeat_experiment(row):
-    job = (row["condition"], row["method"], int(row["shield"]),
-           float(row["front_brake"]), int(row["seed"]))
+    job = (
+        row["condition"],
+        row["method"],
+        int(row["shield"]),
+        float(row["front_brake"]),
+        int(row["seed"]),
+    )
     _, totals = run_experiments.run(job)
     return {name: f"{totals[name]:.8g}" for name in run_experiments.TOTALS}
 
 
 def repeat_reach(row):
-    job = (row["condition"], row["method"], row["shield"],
-           float(row["front_brake"]), int(row["seed"]))
+    job = (
+        row["condition"],
+        row["method"],
+        row["shield"],
+        float(row["front_brake"]),
+        int(row["seed"]),
+    )
     _, totals = reach_experiments.run(job)
     return {name: f"{totals[name]:.8g}" for name in reach_experiments.TOTALS}
 
 
 def repeat_safety(row):
-    number = next(n for n in reach_safety.FORMS
-                  if rare_events.FORMS[n][0] == row["scene"])
+    number = next(
+        n for n in reach_safety.FORMS if rare_events.FORMS[n][0] == row["scene"]
+    )
     plans = json.loads(reach_safety.PLANS.read_text())
     _, sums = reach_safety.run(
-        (number, int(row["seed"]), row["estimator"], int(row["chunk"]),
-         int(row["rows"]), plans[row["seed"]]))
-    return {k: f"{x:.10g}" for k, x in zip(rare_events.SUMS, sums,
-                                           strict=True)}
+        (
+            number,
+            int(row["seed"]),
+            row["estimator"],
+            int(row["chunk"]),
+            int(row["rows"]),
+            plans[row["seed"]],
+        )
+    )
+    return {k: f"{x:.10g}" for k, x in zip(rare_events.SUMS, sums, strict=True)}
 
 
 def repeat_rare(row):
@@ -63,16 +80,24 @@ def repeat_rare(row):
     plans = json.loads((rare_events.OUT / "rare_plans.json").read_text())
     name = f"{form[0]}|{form[1]}|{form[2]:g}|{row['seed']}"
     _, sums, _ = rare_events.run(
-        (number, int(row["seed"]), row["estimator"], int(row["chunk"]),
-         int(row["rows"]), plans.get(name)))
-    return {k: f"{x:.10g}" for k, x in zip(rare_events.SUMS, sums,
-                                           strict=True)}
+        (
+            number,
+            int(row["seed"]),
+            row["estimator"],
+            int(row["chunk"]),
+            int(row["rows"]),
+            plans.get(name),
+        )
+    )
+    return {k: f"{x:.10g}" for k, x in zip(rare_events.SUMS, sums, strict=True)}
 
 
-FILES = {"experiments.csv": repeat_experiment,
-         "part2/rare_events.csv": repeat_rare,
-         "part2/reach.csv": repeat_reach,
-         "part2/reach_safety.csv": repeat_safety}
+FILES = {
+    "experiments.csv": repeat_experiment,
+    "part2/rare_events.csv": repeat_rare,
+    "part2/reach.csv": repeat_reach,
+    "part2/reach_safety.csv": repeat_safety,
+}
 
 
 def check(job):
@@ -89,8 +114,10 @@ def main():
     jobs = []
     for name in FILES:
         rows = read(ROOT / "results" / name)
-        jobs += [(name, rows[k])
-                 for k in rng.choice(len(rows), min(count, len(rows)), False)]
+        jobs += [
+            (name, rows[k])
+            for k in rng.choice(len(rows), min(count, len(rows)), False)
+        ]
     with get_context("spawn").Pool(4, maxtasksperchild=1) as pool:
         wrong = False
         for line in pool.imap(check, jobs, chunksize=1):

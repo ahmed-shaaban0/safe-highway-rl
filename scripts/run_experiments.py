@@ -49,9 +49,20 @@ CONDITIONS = {
 FRONT_BRAKES = (6.0, 5.0, 4.0)
 
 KEY = ("condition", "method", "shield", "front_brake", "seed")
-TOTALS = ("episodes", "crashes", "rear_end", "hit_from_behind",
-          "lane_change_crash", "distance", "time", "close_time",
-          "lane_change", "blocked", "decisions", "traffic_crashes")
+TOTALS = (
+    "episodes",
+    "crashes",
+    "rear_end",
+    "hit_from_behind",
+    "lane_change_crash",
+    "distance",
+    "time",
+    "close_time",
+    "lane_change",
+    "blocked",
+    "decisions",
+    "traffic_crashes",
+)
 
 
 def drive(env, choose, rules):
@@ -69,11 +80,17 @@ def drive(env, choose, rules):
             obs, _, terminated, truncated, info = env.step(action)
         cause = info["crash"][running]
         totals["crashes"] += float((cause > 0).sum())
-        for code, name in enumerate(("rear_end", "hit_from_behind",
-                                     "lane_change_crash"), start=1):
+        for code, name in enumerate(
+            ("rear_end", "hit_from_behind", "lane_change_crash"), start=1
+        ):
             totals[name] += float((cause == code).sum())
-        for name in ("distance", "time", "close_time", "lane_change",
-                     "traffic_crashes"):
+        for name in (
+            "distance",
+            "time",
+            "close_time",
+            "lane_change",
+            "traffic_crashes",
+        ):
             totals[name] += float(info[name][running].sum())
         totals["decisions"] += float(running.sum())
         done += running & (terminated | truncated)
@@ -101,11 +118,20 @@ def run(job):
     rules = {}
     if method.startswith("rules"):
         tuned = json.loads((RESULTS / "rules_tuning.json").read_text())[method]
-        rules = {"rule_brake": tuned["max_braking_m_s2"],
-                 "rule_driver": {"headway": tuned["chosen"]["headway"],
-                                 "polite": tuned["chosen"]["politeness"]}}
-    env = VecHighway(N_ENVS, seed=SEED, first_env=seed * N_ENVS,
-                     **CONDITIONS[condition], **rules)
+        rules = {
+            "rule_brake": tuned["max_braking_m_s2"],
+            "rule_driver": {
+                "headway": tuned["chosen"]["headway"],
+                "polite": tuned["chosen"]["politeness"],
+            },
+        }
+    env = VecHighway(
+        N_ENVS,
+        seed=SEED,
+        first_env=seed * N_ENVS,
+        **CONDITIONS[condition],
+        **rules,
+    )
     if rules:
         totals = drive(env, None, True)
     else:
@@ -115,8 +141,12 @@ def run(job):
 
 
 def all_jobs():
-    methods = sorted({p.stem.rsplit("_s", 1)[0]
-                      for p in (RESULTS / "policies").glob("*.npz")})
+    methods = sorted(
+        {
+            p.stem.rsplit("_s", 1)[0]
+            for p in (RESULTS / "policies").glob("*.npz")
+        }
+    )
     forms = [("rules", 0, 0.0), ("rules_limited", 0, 0.0)]
     for method in methods:
         if method.startswith("shield"):
@@ -124,9 +154,13 @@ def all_jobs():
         else:
             forms += [(method, 0, 0.0), (method, 1, 8.0)]
     # The rule-based drivers read the true state, so noise cannot reach them.
-    return [(c, *form, seed) for c in CONDITIONS for form in forms
-            for seed in SEEDS
-            if not (c == "noisy" and form[0].startswith("rules"))]
+    return [
+        (c, *form, seed)
+        for c in CONDITIONS
+        for form in forms
+        for seed in SEEDS
+        if not (c == "noisy" and form[0].startswith("rules"))
+    ]
 
 
 def main():
@@ -142,7 +176,8 @@ def main():
         if new:
             writer.writerow(KEY + TOTALS)
         for k, (job, totals) in enumerate(
-                pool.imap_unordered(run, jobs, chunksize=1), start=1):
+            pool.imap_unordered(run, jobs, chunksize=1), start=1
+        ):
             writer.writerow([*job] + [f"{totals[n]:.8g}" for n in TOTALS])
             file.flush()
             if k % 50 == 0 or k == len(jobs):

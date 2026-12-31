@@ -28,26 +28,44 @@ def tune(brake):
     for headway in HEADWAYS:
         for polite in POLITENESS:
             driver = {"headway": headway, "polite": polite}
-            row = {"headway": headway, "politeness": polite,
-                   **evaluate(True, brake, driver)}
+            row = {
+                "headway": headway,
+                "politeness": polite,
+                **evaluate(True, brake, driver),
+            }
             rows.append(row)
-            print(brake, headway, polite, row["collisions_per_100_km"],
-                  round(row["mean_speed_m_s"], 2),
-                  round(row["share_below_1_s_headway"], 3))
+            print(
+                brake,
+                headway,
+                polite,
+                row["collisions_per_100_km"],
+                round(row["mean_speed_m_s"], 2),
+                round(row["share_below_1_s_headway"], 3),
+            )
     safe = [r for r in rows if r["collisions_per_100_km"] == 0]
     # Without a safe setting, take the one with the fewest collisions.
-    best = (max(safe, key=lambda r: r["mean_speed_m_s"]) if safe else
-            min(rows, key=lambda r: r["collisions_per_100_km"]))
+    best = (
+        max(safe, key=lambda r: r["mean_speed_m_s"])
+        if safe
+        else min(rows, key=lambda r: r["collisions_per_100_km"])
+    )
     print("chosen", best["headway"], best["politeness"])
-    return {"max_braking_m_s2": brake, "results": rows,
-            "chosen": {k: best[k] for k in ("headway", "politeness")}}
+    return {
+        "max_braking_m_s2": brake,
+        "results": rows,
+        "chosen": {k: best[k] for k in ("headway", "politeness")},
+    }
 
 
 def main():
-    result = {"seed": SEED, "rules": tune(HARD_BRAKE),
-              "rules_limited": tune(-ACTION_ACCEL[Action.SLOWER])}
+    result = {
+        "seed": SEED,
+        "rules": tune(HARD_BRAKE),
+        "rules_limited": tune(-ACTION_ACCEL[Action.SLOWER]),
+    }
     (ROOT / "results" / "rules_tuning.json").write_text(
-        json.dumps(result, indent=1) + "\n")
+        json.dumps(result, indent=1) + "\n"
+    )
 
 
 if __name__ == "__main__":

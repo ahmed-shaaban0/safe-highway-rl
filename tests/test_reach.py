@@ -68,8 +68,14 @@ def test_safe_states_stay_safe_for_as_long_as_the_car_matters(action):
 def test_the_set_for_a_car_that_stays_is_the_rss_set(action):
     v, w = states()
     need = reach_shield().front_need(v, w, action)
-    rss = safe_gap(v, w, ACTION_ACCEL[action], RULES.ego_brake,
-                   RULES.front_brake, RULES.response)
+    rss = safe_gap(
+        v,
+        w,
+        ACTION_ACCEL[action],
+        RULES.ego_brake,
+        RULES.front_brake,
+        RULES.response,
+    )
     # Never much larger than RSS: the excess comes from the grid alone.
     assert (need - rss).max() < 0.7
     # Smaller only near the top speed, which RSS does not know about.
@@ -93,11 +99,18 @@ def test_a_car_that_matters_longer_needs_more_room():
 def test_behind_is_the_rss_set():
     v, u = states()
     need = reach_shield().behind_need(u, v)
-    rss = safe_gap(u, v, RULES.rear_accel, RULES.rear_brake, RULES.ego_brake,
-                   RULES.response)
+    rss = safe_gap(
+        u,
+        v,
+        RULES.rear_accel,
+        RULES.rear_brake,
+        RULES.ego_brake,
+        RULES.response,
+    )
     assert -0.02 < (need - rss).min() and (need - rss).max() < 1.0
-    low = smallest_gap(need + 1e-3, u, v, RULES.rear_accel, RULES.rear_brake,
-                       RULES.ego_brake)
+    low = smallest_gap(
+        need + 1e-3, u, v, RULES.rear_accel, RULES.rear_brake, RULES.ego_brake
+    )
     assert low.min() > -0.02
 
 
@@ -128,8 +141,9 @@ def test_allows_what_rss_allows_with_one_metre_less_room():
 def test_the_grid_lies_within_a_metre_above_the_exact_sets(periods):
     v, w = states()
     for action in LONGITUDINAL:
-        excess = (reach_shield().front_need(v, w, action, periods)
-                  - Exact().front_need(v, w, action, periods))
+        excess = reach_shield().front_need(
+            v, w, action, periods
+        ) - Exact().front_need(v, w, action, periods)
         assert -0.01 < excess.min() and excess.max() < 1.0
     excess = reach_shield().behind_need(w, v) - Exact().behind_need(w, v)
     assert -0.01 < excess.min() and excess.max() < 1.0
@@ -145,8 +159,9 @@ def test_without_a_grid_the_shield_allows_at_least_as_much():
 
 def change_scene(gap, speed=25.0, lead_speed=25.0):
     """The agent behind a car in lane 0, with lane 1 free."""
-    env = scene([(0, speed, 0), (gap + CAR_LENGTH, lead_speed, 0),
-                 (500, speed, 2)])
+    env = scene(
+        [(0, speed, 0), (gap + CAR_LENGTH, lead_speed, 0), (500, speed, 2)]
+    )
     hold(env, 1)
     return env
 
@@ -168,8 +183,11 @@ def change_and_brake(env, lead_speed):
 
 
 def test_the_lane_being_left_needs_less_room_and_that_is_enough():
-    need = float(reach_shield().front_need(
-        np.array(25.0), np.array(25.0), Action.KEEP, CHANGE_PERIODS))
+    need = float(
+        reach_shield().front_need(
+            np.array(25.0), np.array(25.0), Action.KEEP, CHANGE_PERIODS
+        )
+    )
     rss = float(safe_gap(25.0, 25.0, 0.0, 4.0, 8.0, 0.5))
     assert need < 10 < 45 < rss
     env = change_scene(need + 0.2)

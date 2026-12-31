@@ -28,12 +28,28 @@ RESULTS = ROOT / "results"
 OUT = RESULTS / "transfer.csv"
 # Method and whether the shield is on: the cautious settings of every method,
 # and penalty 1 behind the shield for hypothesis 3.
-FORMS = [("rules", 0), ("penalty_10", 0), ("penalty_30", 0),
-         ("penalty_100", 0), ("lagrangian_2", 0), ("lagrangian_05", 0),
-         ("shield_1", 1), ("penalty_1", 1), ("penalty_30", 1)]
+FORMS = [
+    ("rules", 0),
+    ("penalty_10", 0),
+    ("penalty_30", 0),
+    ("penalty_100", 0),
+    ("lagrangian_2", 0),
+    ("lagrangian_05", 0),
+    ("shield_1", 1),
+    ("penalty_1", 1),
+    ("penalty_30", 1),
+]
 KEY = ("method", "shield", "seed", "episode")
-FIELDS = ("crashes", "distance", "time", "close_time", "lane_change",
-          "blocked", "decisions", "traffic_crashes")
+FIELDS = (
+    "crashes",
+    "distance",
+    "time",
+    "close_time",
+    "lane_change",
+    "blocked",
+    "decisions",
+    "traffic_crashes",
+)
 
 
 def run(job):
@@ -77,8 +93,12 @@ def main():
             done = {tuple(row[k] for k in KEY) for row in csv.DictReader(file)}
     # One episode of every method and seed before the next, so that a job
     # that stops early is still balanced.
-    jobs = [(*form, seed, episode) for episode in range(EPISODES)
-            for seed in SEEDS for form in FORMS]
+    jobs = [
+        (*form, seed, episode)
+        for episode in range(EPISODES)
+        for seed in SEEDS
+        for form in FORMS
+    ]
     jobs = [j for j in jobs if tuple(str(x) for x in j) not in done]
     print(f"{len(jobs)} episodes to do, {len(done)} done", flush=True)
     new = not OUT.exists()

@@ -89,8 +89,9 @@ def splitting(score, dim, n, plan, rng, part=None):
     for level, copies, step in zip(*plan, strict=True):
         passed = margin <= level
         root = np.tile(root[passed], copies)
-        z, margin, extra, _ = chains(score, z[passed], margin[passed], level,
-                                     copies, step, rng, part)
+        z, margin, extra, _ = chains(
+            score, z[passed], margin[passed], level, copies, step, rng, part
+        )
         cost += extra
         worth /= copies
     event = margin == -np.inf
@@ -98,8 +99,9 @@ def splitting(score, dim, n, plan, rng, part=None):
     return values, cost, z[event], root[event]
 
 
-def plan_splitting(score, dim, n, rng, share=0.2, max_levels=20,
-                   min_step=0.1, part=None):
+def plan_splitting(
+    score, dim, n, rng, share=0.2, max_levels=20, min_step=0.1, part=None
+):
     """Choose levels, chain lengths and step sizes in a pilot run.
 
     Each level is the margin that a `share` of the rows passes. The step is
@@ -121,8 +123,9 @@ def plan_splitting(score, dim, n, rng, share=0.2, max_levels=20,
         # Short trial chains set the step, then the real ones follow.
         for _ in range(4):
             tried = passed[rng.integers(0, passed.size, 200)]
-            *_, extra, accepted = chains(score, z[tried], margin[tried],
-                                         level, 2, step, rng, part)
+            *_, extra, accepted = chains(
+                score, z[tried], margin[tried], level, 2, step, rng, part
+            )
             cost += extra
             step = float(np.clip(step * np.exp(accepted - 0.33), 0.02, 0.95))
         if step < min_step:
@@ -130,8 +133,9 @@ def plan_splitting(score, dim, n, rng, share=0.2, max_levels=20,
         levels.append(level)
         copies.append(count)
         steps.append(step)
-        z, margin, extra, _ = chains(score, z[passed], margin[passed], level,
-                                     count, step, rng, part)
+        z, margin, extra, _ = chains(
+            score, z[passed], margin[passed], level, count, step, rng, part
+        )
         cost += extra
         n = len(z)
     return Splitting(tuple(levels), tuple(copies), tuple(steps)), cost
@@ -140,8 +144,9 @@ def plan_splitting(score, dim, n, rng, share=0.2, max_levels=20,
 def weights(z, shift):
     """Standard normal density divided by the density of the mixture."""
     log_ratio = z @ shift.mean - 0.5 * shift.mean @ shift.mean
-    return 1.0 / (shift.keep + (1.0 - shift.keep) * np.exp(
-        np.minimum(log_ratio, 700.0)))
+    return 1.0 / (
+        shift.keep + (1.0 - shift.keep) * np.exp(np.minimum(log_ratio, 700.0))
+    )
 
 
 def draw(n, shift, rng):
@@ -188,8 +193,12 @@ def fit_shift(score, dim, n, rng, share=0.1, rounds=8, keep=0.5, clear=3.0):
 def summary(values):
     """The sums an interval needs: count, sum, sum of squares, largest."""
     values = np.asarray(values, float)
-    return (values.size, float(values.sum()), float((values**2).sum()),
-            float(values.max()))
+    return (
+        values.size,
+        float(values.sum()),
+        float((values**2).sum()),
+        float(values.max()),
+    )
 
 
 def interval(n, total, squares, largest, level=0.95):
@@ -206,8 +215,11 @@ def interval(n, total, squares, largest, level=0.95):
         return 0.0, 0.0, float(gammaincinv(1.0, 1.0 - tail)) / n
     low = squares / total * gammaincinv(total**2 / squares, tail)
     total_up, squares_up = total + largest, squares + largest**2
-    high = squares_up / total_up * gammaincinv(total_up**2 / squares_up,
-                                               1.0 - tail)
+    high = (
+        squares_up
+        / total_up
+        * gammaincinv(total_up**2 / squares_up, 1.0 - tail)
+    )
     return total / n, float(low) / n, float(high) / n
 
 

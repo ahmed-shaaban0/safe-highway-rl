@@ -40,8 +40,13 @@ class Agent(ControlledVehicle):
         # The speed stays between 0 and the top speed of the agent.
         accel = min(accel, (V_MAX - self.speed) * FREQUENCY)
         accel = max(accel, -self.speed * FREQUENCY)
-        Vehicle.act(self, {"steering": self.steering_control(
-            self.target_lane_index), "acceleration": accel})
+        Vehicle.act(
+            self,
+            {
+                "steering": self.steering_control(self.target_lane_index),
+                "acceleration": accel,
+            },
+        )
 
 
 def lane_index(their_lane):
@@ -51,13 +56,16 @@ def lane_index(their_lane):
 class HighwayEnvRoad:
     """One episode of highway-env seen through our actions and observation."""
 
-    def __init__(self, seed, density=15.0, episode_s=60.0, warmup_s=10.0,
-                 rules=False):
+    def __init__(
+        self, seed, density=15.0, episode_s=60.0, warmup_s=10.0, rules=False
+    ):
         rng = np.random.default_rng(seed)
         network = RoadNetwork.straight_road_network(
-            LANES, start=-3000.0, length=12000.0, speed_limit=40.0)
-        self.road = Road(network, np_random=np.random.RandomState(
-            rng.integers(2**31)))
+            LANES, start=-3000.0, length=12000.0, speed_limit=40.0
+        )
+        self.road = Road(
+            network, np_random=np.random.RandomState(rng.integers(2**31))
+        )
         self.decisions = round(episode_s * FREQUENCY / PER_DECISION)
         self.done_decisions = 0
         self.rules = rules
@@ -83,10 +91,14 @@ class HighwayEnvRoad:
                 if not is_agent:
                     x += rng.uniform(-jitter, jitter)
                 car = IDMVehicle(
-                    self.road, [x, lane * WIDTH], speed=start_speed,
-                    target_speed=(V_MAX if is_agent
-                                  else rng.uniform(*DESIRED_SPEED)),
-                    timer=rng.uniform(0, IDMVehicle.LANE_CHANGE_DELAY))
+                    self.road,
+                    [x, lane * WIDTH],
+                    speed=start_speed,
+                    target_speed=(
+                        V_MAX if is_agent else rng.uniform(*DESIRED_SPEED)
+                    ),
+                    timer=rng.uniform(0, IDMVehicle.LANE_CHANGE_DELAY),
+                )
                 if is_agent:
                     self.agent = car
                     self.road.vehicles.insert(0, car)
@@ -97,8 +109,13 @@ class HighwayEnvRoad:
         """Replace the rule-based driver of the agent after the warm-up."""
         old = self.agent
         self.agent = Agent(
-            self.road, old.position, heading=old.heading, speed=old.speed,
-            target_lane_index=old.target_lane_index, target_speed=V_MAX)
+            self.road,
+            old.position,
+            heading=old.heading,
+            speed=old.speed,
+            target_lane_index=old.target_lane_index,
+            target_speed=V_MAX,
+        )
         self.road.vehicles[0] = self.agent
 
     def _physics(self):
@@ -156,8 +173,11 @@ class HighwayEnvRoad:
         """Gap to the nearest car ahead in any lane the agent overlaps."""
         y = self.agent.position[1]
         nearest = self._neighbours()
-        gaps = [nearest[lane][0][0] - LENGTH for lane in range(LANES)
-                if abs(y - lane * WIDTH) < OVERLAP and nearest[lane][0]]
+        gaps = [
+            nearest[lane][0][0] - LENGTH
+            for lane in range(LANES)
+            if abs(y - lane * WIDTH) < OVERLAP and nearest[lane][0]
+        ]
         return min(gaps, default=np.inf)
 
     def step(self, action=Action.KEEP):
@@ -190,8 +210,9 @@ class HighwayEnvRoad:
             "time": time,
             "close_time": close,
             "lane_change": bool(changed),
-            "done": bool(self.agent.crashed
-                         or self.done_decisions >= self.decisions),
+            "done": bool(
+                self.agent.crashed or self.done_decisions >= self.decisions
+            ),
         }
 
     def traffic_crashes(self):

@@ -8,12 +8,14 @@ class MLP:
 
     def __init__(self, sizes, rng, out_gain=1.0, dtype=np.float32):
         self.weights, self.biases = [], []
-        for k, (n_in, n_out) in enumerate(zip(sizes[:-1], sizes[1:],
-                                              strict=True)):
+        for k, (n_in, n_out) in enumerate(
+            zip(sizes[:-1], sizes[1:], strict=True)
+        ):
             last = k == len(sizes) - 2
             gain = out_gain if last else np.sqrt(2.0)
-            self.weights.append((gain * orthogonal(n_in, n_out, rng))
-                                .astype(dtype))
+            self.weights.append(
+                (gain * orthogonal(n_in, n_out, rng)).astype(dtype)
+            )
             self.biases.append(np.zeros(n_out, dtype))
 
     @property
@@ -69,9 +71,10 @@ class Adam:
         scale = min(1.0, self.max_norm / (norm + 1e-8))
         self.t += 1
         b1, b2 = self.betas
-        rate = self.lr * np.sqrt(1.0 - b2 ** self.t) / (1.0 - b1 ** self.t)
-        for p, g, m, s in zip(self.params, grads, self.mean, self.square,
-                              strict=True):
+        rate = self.lr * np.sqrt(1.0 - b2**self.t) / (1.0 - b1**self.t)
+        for p, g, m, s in zip(
+            self.params, grads, self.mean, self.square, strict=True
+        ):
             g = g * scale
             m += (1.0 - b1) * (g - m)
             s += (1.0 - b2) * (g * g - s)

@@ -74,10 +74,22 @@ FORMS = [
 CHUNK = {"plain": 10_000, "splitting": 2_500, "importance": 10_000}
 CAUSES = ("agent moved in", "other moved in", "both moved in", "same lane")
 KEY = ("scene", "method", "front_brake", "seed", "estimator", "chunk")
-SUMS = ("rows", "total", "squares", "largest", "km", "hours", "episodes",
-        "crashes", "roots", "rear_end", "hit_from_behind",
-        "lane_change_crash", *(c.replace(" ", "_") for c in CAUSES),
-        "traffic_crashes")
+SUMS = (
+    "rows",
+    "total",
+    "squares",
+    "largest",
+    "km",
+    "hours",
+    "episodes",
+    "crashes",
+    "roots",
+    "rear_end",
+    "hit_from_behind",
+    "lane_change_crash",
+    *(c.replace(" ", "_") for c in CAUSES),
+    "traffic_crashes",
+)
 
 
 class Driver:
@@ -86,7 +98,8 @@ class Driver:
     def __init__(self, scene, method, front_brake, seed):
         self.traffic, self.stop = SCENES[scene]
         self.policy = Policy.load(
-            ROOT / "results" / "policies" / f"{method}_s{seed}.npz")
+            ROOT / "results" / "policies" / f"{method}_s{seed}.npz"
+        )
         self.rss = RSS(front_brake=front_brake) if front_brake else None
         road = ScenarioRoad(1, self.traffic)
         self.dim = road.dim
@@ -117,10 +130,10 @@ class Driver:
         z, where = np.unique(z, axis=0, return_inverse=True)
         worth = np.bincount(where.ravel(), worth, len(z))
         for k in range(0, len(z), BATCH):
-            rows = z[k:k + BATCH]
+            rows = z[k : k + BATCH]
             out, states = record(rows, self.choose, self.traffic, self.stop)
             _, _, found = crash_causes(states, self.traffic.length)
-            types += np.bincount(out["cause"], worth[k:k + BATCH], 4)
+            types += np.bincount(out["cause"], worth[k : k + BATCH], 4)
             for e, cause in enumerate(found):
                 causes[cause] += worth[k + e]
                 best = examples.get(cause)
@@ -139,28 +152,34 @@ def pilot(job):
     scene, method, brake, *_ = FORMS[number]
     n = 200 if quick else 1500
     drive = Driver(scene, method, brake, seed)
-    plan, km = plan_splitting(drive, drive.dim, n,
-                              random_numbers(number, seed, 0),
-                              part=drive.part)
-    shift, shift_km = fit_shift(drive, drive.dim, n,
-                                random_numbers(number, seed, 1))
+    plan, km = plan_splitting(
+        drive, drive.dim, n, random_numbers(number, seed, 0), part=drive.part
+    )
+    shift, shift_km = fit_shift(
+        drive, drive.dim, n, random_numbers(number, seed, 1)
+    )
     used = np.flatnonzero(shift.mean)
     return job, {
-        "levels": plan.levels, "copies": plan.copies, "steps": plan.steps,
-        "pilot_km": km, "shift_km": shift_km, "keep": shift.keep,
-        "shift": {int(k): float(shift.mean[k]) for k in used}}
+        "levels": plan.levels,
+        "copies": plan.copies,
+        "steps": plan.steps,
+        "pilot_km": km,
+        "shift_km": shift_km,
+        "keep": shift.keep,
+        "shift": {int(k): float(shift.mean[k]) for k in used},
+    }
 
 
 def run(job):
     number, seed, estimator, chunk, rows, plan = job
     scene, method, brake, *_ = FORMS[number]
     drive = Driver(scene, method, brake, seed)
-    rng = random_numbers(number, seed,
-                         2 + list(CHUNK).index(estimator), chunk)
+    rng = random_numbers(number, seed, 2 + list(CHUNK).index(estimator), chunk)
     if estimator == "splitting":
         settings = Splitting(plan["levels"], plan["copies"], plan["steps"])
-        values, _, z, roots = splitting(drive, drive.dim, rows, settings, rng,
-                                        drive.part)
+        values, _, z, roots = splitting(
+            drive, drive.dim, rows, settings, rng, drive.part
+        )
         worth = np.full(len(z), 1.0 / np.prod(settings.copies))
     else:
         # Plain simulation is sampling without any shift.
@@ -171,8 +190,14 @@ def run(job):
                 mean[int(k)] = value
         values, _, z, roots = importance(drive, rows, Shift(mean, keep), rng)
         worth = values[roots]
-    totals = [*summary(values), drive.km, drive.hours, drive.episodes, len(z),
-              len(np.unique(roots))]
+    totals = [
+        *summary(values),
+        drive.km,
+        drive.hours,
+        drive.episodes,
+        len(z),
+        len(np.unique(roots)),
+    ]
     others = drive.traffic_crashes
     types, causes, examples = drive.explain(z, worth)
     key = (scene, method, brake, seed, estimator, chunk)
@@ -210,8 +235,12 @@ def main():
             stored = dict(file)
 
     with Pool(os.cpu_count()) as pool:
-        todo = [(f, s, bool(quick)) for f, form in enumerate(FORMS)
-                for s in SEEDS if form[4] and name(f, s) not in plans]
+        todo = [
+            (f, s, bool(quick))
+            for f, form in enumerate(FORMS)
+            for s in SEEDS
+            if form[4] and name(f, s) not in plans
+        ]
         for (number, seed, _), plan in pool.imap_unordered(pilot, todo):
             plans[name(number, seed)] = plan
             plans_path.write_text(json.dumps(plans, indent=1) + "\n")
@@ -227,8 +256,16 @@ def main():
                     for k in range(rows // chunk):
                         key = (*form[:3], seed, estimator, k)
                         if tuple(map(str, key)) not in done:
-                            jobs.append((number, seed, estimator, k, chunk,
-                                         plans.get(name(number, seed))))
+                            jobs.append(
+                                (
+                                    number,
+                                    seed,
+                                    estimator,
+                                    k,
+                                    chunk,
+                                    plans.get(name(number, seed)),
+                                )
+                            )
         print(f"{len(jobs)} chunks to do, {len(done)} done", flush=True)
         new = not rows_path.exists()
         with open(rows_path, "a", newline="") as file:
@@ -236,7 +273,8 @@ def main():
             if new:
                 writer.writerow(KEY + SUMS)
             for k, (key, sums, examples) in enumerate(
-                    pool.imap_unordered(run, jobs), start=1):
+                pool.imap_unordered(run, jobs), start=1
+            ):
                 writer.writerow([*key] + [f"{x:.10g}" for x in sums])
                 file.flush()
                 keep_examples(examples_path, stored, *key[:4], examples)

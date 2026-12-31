@@ -80,8 +80,15 @@ def test_ppo_solves_the_corridor():
 
 @pytest.mark.parametrize("limit", [0.2, 0.6])
 def test_lagrangian_keeps_the_cost_limit(limit):
-    config = Config(n_steps=64, minibatch=256, hidden=16, lr=5e-4,
-                    cost_limit=limit, multiplier=0.0, multiplier_lr=0.05)
+    config = Config(
+        n_steps=64,
+        minibatch=256,
+        hidden=16,
+        lr=5e-4,
+        cost_limit=limit,
+        multiplier=0.0,
+        multiplier_lr=0.05,
+    )
     agent = PPO(1, 2, config, seed=0)
     env = RiskyBandit(16)
     costs, multipliers = [], []
@@ -144,8 +151,10 @@ def test_policy_loss_gradient_with_mask():
     for i in np.ndindex(logits.shape):
         step = np.zeros_like(logits)
         step[i] = 1e-6
-        numeric[i] = (policy_loss(logits + step, *args)[0]
-                      - policy_loss(logits - step, *args)[0]) / 2e-6
+        numeric[i] = (
+            policy_loss(logits + step, *args)[0]
+            - policy_loss(logits - step, *args)[0]
+        ) / 2e-6
     np.testing.assert_allclose(grad, numeric, atol=1e-6)
 
 
@@ -165,5 +174,6 @@ def test_saved_policy_acts_the_same(tmp_path):
     policy.save(tmp_path / "p.npz")
     obs = np.random.default_rng(0).random((50, 17)).astype(np.float32)
     np.testing.assert_array_equal(
-        Policy.load(tmp_path / "p.npz").actor(obs), policy.actor(obs))
+        Policy.load(tmp_path / "p.npz").actor(obs), policy.actor(obs)
+    )
     assert (tmp_path / "p.npz").stat().st_size < 100_000

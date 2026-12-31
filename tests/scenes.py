@@ -10,8 +10,12 @@ def scene(cars, **kwargs):
 
     No warm-up, and all drivers are alike: desired speed 30 m/s, headway 1.5 s.
     """
-    traffic = Traffic(density=len(cars) / 3, desired_speed=(30, 30),
-                      headway=(1.5, 1.5), politeness=(0, 0))
+    traffic = Traffic(
+        density=len(cars) / 3,
+        desired_speed=(30, 30),
+        headway=(1.5, 1.5),
+        politeness=(0, 0),
+    )
     env = VecHighway(1, traffic, warmup_s=0, **kwargs)
     env.reset()
     x, v, lane = (np.array(column) for column in zip(*cars, strict=True))

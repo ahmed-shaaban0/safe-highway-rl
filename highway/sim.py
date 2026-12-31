@@ -58,14 +58,19 @@ class Traffic:
         return round(self.density * self.lanes * self.length / 1000.0)
 
 
-AGGRESSIVE = Traffic(headway=(0.5, 1.0), accel=(2.0, 3.0), brake=(3.0, 5.0),
-                     politeness=(0.0, 0.1))
+AGGRESSIVE = Traffic(
+    headway=(0.5, 1.0),
+    accel=(2.0, 3.0),
+    brake=(3.0, 5.0),
+    politeness=(0.0, 0.1),
+)
 
 # Driver of the agent in the warm-up, the same for every method, and when the
 # rules drive it without other settings. Read-only, so that no script can
 # change where the episodes of other methods start.
 AGENT_DRIVER = MappingProxyType(
-    {"v0": V_MAX, "headway": 1.5, "accel": 1.5, "brake": 2.0, "polite": 0.25})
+    {"v0": V_MAX, "headway": 1.5, "accel": 1.5, "brake": 2.0, "polite": 0.25}
+)
 
 
 class VecHighway:
@@ -78,10 +83,21 @@ class VecHighway:
 
     n_actions = len(Action)
 
-    def __init__(self, n_envs=1, traffic=Traffic(), seed=0, first_env=0,
-                 episode_s=60.0, warmup_s=10.0, crash_penalty=1.0,
-                 lane_change_cost=0.05, gap_noise=0.0, speed_noise=0.0,
-                 rule_brake=HARD_BRAKE, rule_driver=None):
+    def __init__(
+        self,
+        n_envs=1,
+        traffic=Traffic(),
+        seed=0,
+        first_env=0,
+        episode_s=60.0,
+        warmup_s=10.0,
+        crash_penalty=1.0,
+        lane_change_cost=0.05,
+        gap_noise=0.0,
+        speed_noise=0.0,
+        rule_brake=HARD_BRAKE,
+        rule_driver=None,
+    ):
         cars = traffic.cars
         spacing = traffic.length * traffic.lanes / max(cars, 1)
         if spacing < 2 * (CAR_LENGTH + JAM_GAP):
@@ -101,10 +117,14 @@ class VecHighway:
         self.obs_size = 2 + traffic.lanes + 4 * traffic.lanes
 
         shape = (n_envs, cars)
-        floats = {name: np.zeros(shape) for name in
-                  ("x", "v", "v0", "headway", "accel", "brake", "polite")}
-        ints = {name: np.zeros(shape, np.int64) for name in
-                ("lane", "old", "timer", "cool", "order")}
+        floats = {
+            name: np.zeros(shape)
+            for name in ("x", "v", "v0", "headway", "accel", "brake", "polite")
+        }
+        ints = {
+            name: np.zeros(shape, np.int64)
+            for name in ("lane", "old", "timer", "cool", "order")
+        }
         self.cars = physics.Cars(**floats, **ints)
         self.steps = np.zeros(n_envs, np.int64)
         self.episode = np.zeros(n_envs, np.int64)
@@ -137,8 +157,9 @@ class VecHighway:
     def step_rules(self, lane_changes=True):
         """Like step, but the agent drives by IDM and, if asked, MOBIL."""
         actions = np.zeros(self.n_envs, np.int64)
-        return self._advance(actions, rule_agent=True,
-                             agent_changes=lane_changes)
+        return self._advance(
+            actions, rule_agent=True, agent_changes=lane_changes
+        )
 
     def _advance(self, actions, rule_agent, agent_changes):
         out = self._out
@@ -150,9 +171,11 @@ class VecHighway:
         distance, time = out[:, 2].copy(), out[:, 3].copy()
         terminated = cause != physics.NO_CRASH
         truncated = ~terminated & (self.steps >= self.episode_steps)
-        reward = (distance / time / V_MAX
-                  - self.lane_change_cost * changed
-                  - self.crash_penalty * terminated)
+        reward = (
+            distance / time / V_MAX
+            - self.lane_change_cost * changed
+            - self.crash_penalty * terminated
+        )
         info = {
             "crash": cause,
             "traffic_crashes": out[:, 1].astype(np.int64),
@@ -174,9 +197,18 @@ class VecHighway:
         return obs, reward, terminated, truncated, info
 
     def _run(self, actions, envs, rule_agent, agent_changes):
-        physics.step_envs(self.cars, actions, envs, self.traffic.length,
-                          self.traffic.lanes, SUBSTEPS, rule_agent,
-                          agent_changes, self.rule_brake, self._out)
+        physics.step_envs(
+            self.cars,
+            actions,
+            envs,
+            self.traffic.length,
+            self.traffic.lanes,
+            SUBSTEPS,
+            rule_agent,
+            agent_changes,
+            self.rule_brake,
+            self._out,
+        )
 
     def _start(self, envs):
         """Place new traffic in the listed environments and let it settle."""
@@ -213,8 +245,11 @@ class VecHighway:
             spacing = length / count
             jitter = 0.3 * max(spacing - CAR_LENGTH - JAM_GAP, 0.0)
             here = slice(start, start + count)
-            x[here] = (rng.uniform(0, length) + spacing * np.arange(count)
-                       + rng.uniform(-jitter, jitter, count)) % length
+            x[here] = (
+                rng.uniform(0, length)
+                + spacing * np.arange(count)
+                + rng.uniform(-jitter, jitter, count)
+            ) % length
             free_gap = spacing - CAR_LENGTH - JAM_GAP
             v[here] = min(free_gap / mean_headway, traffic.desired_speed[0])
             start += count
@@ -226,11 +261,13 @@ class VecHighway:
         cars.timer[e] = 0
         cars.cool[e] = 0
         cars.order[e] = np.argsort(cars.x[e], kind="stable")
-        for name, bounds in (("v0", traffic.desired_speed),
-                             ("headway", traffic.headway),
-                             ("accel", traffic.accel),
-                             ("brake", traffic.brake),
-                             ("polite", traffic.politeness)):
+        for name, bounds in (
+            ("v0", traffic.desired_speed),
+            ("headway", traffic.headway),
+            ("accel", traffic.accel),
+            ("brake", traffic.brake),
+            ("polite", traffic.politeness),
+        ):
             values = getattr(cars, name)
             values[e] = rng.uniform(*bounds, n)
             values[e, 0] = AGENT_DRIVER[name]
@@ -241,8 +278,14 @@ class VecHighway:
         if envs.size != self.n_envs:
             cars = physics.Cars(*(field[envs] for field in cars))
         obs = np.empty((envs.size, self.obs_size))
-        physics.observe(cars, self.traffic.length, self.traffic.lanes, VIEW,
-                        SPEED_SCALE, obs)
+        physics.observe(
+            cars,
+            self.traffic.length,
+            self.traffic.lanes,
+            VIEW,
+            SPEED_SCALE,
+            obs,
+        )
         if self.gap_noise or self.speed_noise:
             self._add_noise(obs, envs)
         return obs.astype(np.float32)

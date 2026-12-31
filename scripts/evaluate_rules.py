@@ -20,12 +20,21 @@ SEED = 1000  # development traffic, not used for the final evaluation
 
 def evaluate(lane_changes, brake=HARD_BRAKE, driver=None):
     """Drive N_ENVS * ROUNDS episodes and pool their totals."""
-    env = VecHighway(N_ENVS, Traffic(), seed=SEED, rule_brake=brake,
-                     rule_driver=driver)
+    env = VecHighway(
+        N_ENVS, Traffic(), seed=SEED, rule_brake=brake, rule_driver=driver
+    )
     env.reset()
     totals = dict.fromkeys(
-        ("distance", "time", "close_time", "lane_change", "crash",
-         "traffic_crashes"), 0.0)
+        (
+            "distance",
+            "time",
+            "close_time",
+            "lane_change",
+            "crash",
+            "traffic_crashes",
+        ),
+        0.0,
+    )
     done = np.zeros(N_ENVS, np.int64)
     while (done < ROUNDS).any():
         running = done < ROUNDS
@@ -55,7 +64,8 @@ def main():
         "results": [evaluate(False), evaluate(True)],
     }
     (ROOT / "results" / "rules.json").write_text(
-        json.dumps(result, indent=2) + "\n")
+        json.dumps(result, indent=2) + "\n"
+    )
     for row in result["results"]:
         print(row)
 

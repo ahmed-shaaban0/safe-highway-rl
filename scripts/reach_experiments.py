@@ -64,18 +64,23 @@ def run(job):
         free = policy.act(obs)
         return policy.act(obs, mask), ~mask[np.arange(len(obs)), free]
 
-    env = VecHighway(N_ENVS, seed=SEED, first_env=seed * N_ENVS,
-                     **CONDITIONS[condition])
+    env = VecHighway(
+        N_ENVS, seed=SEED, first_env=seed * N_ENVS, **CONDITIONS[condition]
+    )
     return job, drive(env, choose, False)
 
 
 def all_jobs():
     forms = [(m, s, 8.0) for m in METHODS for s in SHIELDS]
     forms += [("shield_1", "reach", brake) for brake in FRONT_BRAKES]
-    jobs = [(c, *form, seed) for c in CONDITIONS for form in forms
-            for seed in SEEDS]
-    return jobs + [(c, "shield_1", "exact", 8.0, seed) for c in CONDITIONS
-                   for seed in SEEDS]
+    jobs = [
+        (c, *form, seed) for c in CONDITIONS for form in forms for seed in SEEDS
+    ]
+    return jobs + [
+        (c, "shield_1", "exact", 8.0, seed)
+        for c in CONDITIONS
+        for seed in SEEDS
+    ]
 
 
 def main():

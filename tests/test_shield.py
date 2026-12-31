@@ -34,10 +34,12 @@ def smallest_gap(gap, rear_v, front_v, accel, rear_brake, front_brake):
 def test_safe_gap_is_enough_and_not_more(accel):
     rng = np.random.default_rng(0)
     rear, front = rng.uniform(0, V_MAX, (2, 5000))
-    need = safe_gap(rear, front, accel, RULES.ego_brake, RULES.front_brake,
-                    RULES.response)
-    low = smallest_gap(need, rear, front, accel, RULES.ego_brake,
-                       RULES.front_brake)
+    need = safe_gap(
+        rear, front, accel, RULES.ego_brake, RULES.front_brake, RULES.response
+    )
+    low = smallest_gap(
+        need, rear, front, accel, RULES.ego_brake, RULES.front_brake
+    )
     assert low.min() > -0.02
     # Where a distance is needed, it is used up: the bound is tight.
     np.testing.assert_allclose(low[need > 0], 0.0, atol=0.05)
@@ -83,8 +85,9 @@ def test_every_allowed_action_is_safe():
             gap = cars[i, target[i], 0] * 100
             front_v = np.clip(v[i] + cars[i, target[i], 1] * 20, 0, None)
             accel = ACTION_ACCEL[action]
-            low = smallest_gap(gap, v[i], front_v, accel, RULES.ego_brake,
-                               RULES.front_brake)
+            low = smallest_gap(
+                gap, v[i], front_v, accel, RULES.ego_brake, RULES.front_brake
+            )
             assert (low > 0).all()
             checked += len(i)
         if step:
@@ -92,8 +95,14 @@ def test_every_allowed_action_is_safe():
             target = lane[i] + step
             gap = cars[i, target, 2] * 100
             rear_v = np.clip(v[i] + cars[i, target, 3] * 20, 0, None)
-            low = smallest_gap(gap, rear_v, v[i], RULES.rear_accel,
-                               RULES.rear_brake, RULES.ego_brake)
+            low = smallest_gap(
+                gap,
+                rear_v,
+                v[i],
+                RULES.rear_accel,
+                RULES.rear_brake,
+                RULES.ego_brake,
+            )
             assert (low > 0).all()
             checked += len(i)
     assert checked > 10_000
@@ -153,8 +162,10 @@ def test_shielded_driving_in_traffic_does_not_crash(density):
     obs = env.reset()
     for _ in range(240):
         mask = allowed_actions(obs)
-        action = np.where(mask[:, Action.FASTER], Action.FASTER,
-                          np.where(mask[:, Action.KEEP], Action.KEEP,
-                                   Action.SLOWER))
+        action = np.where(
+            mask[:, Action.FASTER],
+            Action.FASTER,
+            np.where(mask[:, Action.KEEP], Action.KEEP, Action.SLOWER),
+        )
         obs, _, terminated, _, _ = env.step(action)
         assert not terminated.any()

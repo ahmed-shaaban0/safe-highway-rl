@@ -44,8 +44,7 @@ def move(rear_v, front_v, rear_accel, front_accel, rear_top, steps=SUBSTEPS):
     for _ in range(steps):
         new_rear = np.clip(rear_v + rear_accel * DT, 0.0, rear_top)
         new_front = np.maximum(front_v + front_accel * DT, 0.0)
-        closed = closed + 0.5 * (rear_v + new_rear
-                                 - front_v - new_front) * DT
+        closed = closed + 0.5 * (rear_v + new_rear - front_v - new_front) * DT
         peak = np.maximum(peak, closed)
         rear_v, front_v = new_rear, new_front
     return peak, closed, rear_v, front_v
@@ -74,18 +73,28 @@ class Reach:
         periods = []
         for action in LONGITUDINAL:
             peak, closed, new_v, new_w = move(
-                v, w, ACTION_ACCEL[action], -rules.front_brake, V_MAX)
+                v, w, ACTION_ACCEL[action], -rules.front_brake, V_MAX
+            )
             # A faster car ahead counts as one at the top of the table, and
             # speeds between grid points are rounded to the safe side.
             i = np.ceil(new_v / self.spacing - 1e-6).astype(int).ravel()
             j = np.floor(new_w / self.spacing + 1e-6).astype(int).ravel()
             shape = np.broadcast_shapes(v.shape, w.shape)
-            periods.append((np.broadcast_to(peak, shape),
-                            np.broadcast_to(closed, shape), np.ix_(i, j)))
+            periods.append(
+                (
+                    np.broadcast_to(peak, shape),
+                    np.broadcast_to(closed, shape),
+                    np.ix_(i, j),
+                )
+            )
 
         def one_more(need):
-            return np.stack([np.maximum(peak, closed + need[after])
-                             for peak, closed, after in periods])
+            return np.stack(
+                [
+                    np.maximum(peak, closed + need[after])
+                    for peak, closed, after in periods
+                ]
+            )
 
         need = np.zeros((len(self.speeds), len(self.speeds)))
         tables = []
@@ -109,13 +118,20 @@ class Reach:
         u, v = self.others[:, None], self.speeds[None, :]
         steps = round(rules.response / DT)
         peak, closed, u_after, v_after = move(
-            u, v, rules.rear_accel, -rules.ego_brake, np.inf, steps)
+            u, v, rules.rear_accel, -rules.ego_brake, np.inf, steps
+        )
         # Then both brake until both stand.
-        longest = max(self.others[-1] + rules.rear_accel * rules.response,
-                      V_MAX) / min(rules.rear_brake, rules.ego_brake)
+        longest = max(
+            self.others[-1] + rules.rear_accel * rules.response, V_MAX
+        ) / min(rules.rear_brake, rules.ego_brake)
         later, _, end_u, end_v = move(
-            u_after, v_after, -rules.rear_brake, -rules.ego_brake, np.inf,
-            int(np.ceil(longest / DT)) + 1)
+            u_after,
+            v_after,
+            -rules.rear_brake,
+            -rules.ego_brake,
+            np.inf,
+            int(np.ceil(longest / DT)) + 1,
+        )
         assert not end_u.any() and not end_v.any()
         self.behind = np.maximum(peak, closed + later)
         self.behind.flags.writeable = False
@@ -140,13 +156,15 @@ class Reach:
 
     def behind_need(self, back_v, v):
         """Gap needed to the car behind in a target lane."""
-        return self.behind[self._up(back_v, self.others),
-                           self._down(v, self.speeds)]
+        return self.behind[
+            self._up(back_v, self.others), self._down(v, self.speeds)
+        ]
 
     def allowed_actions(self, obs, lanes=3):
         """Like `highway.shield.allowed_actions`, with the reachable sets."""
         n, v, lane, progress, front_gap, back_gap, front_v, back_v = read_obs(
-            obs, lanes)
+            obs, lanes
+        )
         rows = np.arange(n)
         changing = progress != 0
         other = np.clip(lane + np.sign(progress).astype(int), 0, lanes - 1)
@@ -160,7 +178,8 @@ class Reach:
         mask = np.zeros((n, len(Action)), bool)
         for action in LONGITUDINAL:
             mask[:, action] = front_safe(lane, action) & (
-                ~changing | front_safe(other, action, left))
+                ~changing | front_safe(other, action, left)
+            )
         for action, side in ((Action.LEFT, 1), (Action.RIGHT, -1)):
             target = lane + side
             exists = (target >= 0) & (target < lanes)
@@ -169,10 +188,12 @@ class Reach:
             # The change keeps the speed. The lane being left matters until
             # the change is over, the target lane from then on.
             mask[:, action] = (
-                exists & ~changing
+                exists
+                & ~changing
                 & front_safe(lane, Action.KEEP, CHANGE_PERIODS)
                 & front_safe(target, Action.KEEP)
-                & (back_gap[rows, target] > np.maximum(need, self.min_gap)))
+                & (back_gap[rows, target] > np.maximum(need, self.min_gap))
+            )
         mask[~mask.any(1), Action.SLOWER] = True
         return mask
 
@@ -190,30 +211,44 @@ class Exact(Reach):
 
     def front_need(self, v, front_v, action, periods=0):
         brake = self.rules.front_brake
-        peak, closed, v, front_v = move(v, front_v, ACTION_ACCEL[action],
-                                        -brake, V_MAX)
+        peak, closed, v, front_v = move(
+            v, front_v, ACTION_ACCEL[action], -brake, V_MAX
+        )
         longest = max(V_MAX / self.rules.ego_brake, TOP / brake)
         forever = int(np.ceil(longest / DT)) + 1  # until both stand
 
         def braking(steps):
-            return move(v, front_v, -self.rules.ego_brake, -brake, V_MAX,
-                        steps)[0]
+            return move(
+                v, front_v, -self.rules.ego_brake, -brake, V_MAX, steps
+            )[0]
 
         # `periods` may differ from row to row, as in the tables.
         later = braking(forever)
         for k in range(1, CHANGE_PERIODS + 1):
-            later = np.where(np.equal(periods, k),
-                             braking((k - 1) * SUBSTEPS), later)
+            later = np.where(
+                np.equal(periods, k), braking((k - 1) * SUBSTEPS), later
+            )
         return np.maximum(peak, closed + later)
 
     def behind_need(self, back_v, v):
         rules = self.rules
         peak, closed, back_v, v = move(
-            back_v, v, rules.rear_accel, -rules.ego_brake, np.inf,
-            round(rules.response / DT))
+            back_v,
+            v,
+            rules.rear_accel,
+            -rules.ego_brake,
+            np.inf,
+            round(rules.response / DT),
+        )
         longest = TOP / min(rules.rear_brake, rules.ego_brake)
-        later = move(back_v, v, -rules.rear_brake, -rules.ego_brake, np.inf,
-                     int(np.ceil(longest / DT)) + 1)[0]
+        later = move(
+            back_v,
+            v,
+            -rules.rear_brake,
+            -rules.ego_brake,
+            np.inf,
+            int(np.ceil(longest / DT)) + 1,
+        )[0]
         return np.maximum(peak, closed + later)
 
 

@@ -30,8 +30,9 @@ INK, ROAD, PAPER = (40, 40, 40), (225, 225, 222), (255, 255, 255)
 def colour(speed):
     """Blue ramp: darker is faster."""
     t = float(np.clip((speed - SLOW) / (FAST - SLOW), 0.0, 1.0))
-    return tuple(round(a + t * (b - a)) for a, b in zip(LIGHT, DARK,
-                                                        strict=True))
+    return tuple(
+        round(a + t * (b - a)) for a, b in zip(LIGHT, DARK, strict=True)
+    )
 
 
 def record():
@@ -41,8 +42,9 @@ def record():
     states = []
     for _ in range(round(SECONDS / (DT * SUBSTEPS)) + 1):
         cars = env.cars
-        side = cars.lane[0] + ((cars.old[0] - cars.lane[0])
-                               * cars.timer[0] / CHANGE_STEPS)
+        side = cars.lane[0] + (
+            (cars.old[0] - cars.lane[0]) * cars.timer[0] / CHANGE_STEPS
+        )
         states.append((cars.x[0].copy(), cars.v[0].copy(), side))
         env.step_rules()
     return states
@@ -55,22 +57,31 @@ def interpolate(states, length):
         move = (x1 - x0) % length
         for k in range(per_decision):
             t = k / per_decision
-            yield ((x0 + t * move) % length, v0 + t * (v1 - v0),
-                   s0 + t * (s1 - s0))
+            yield (
+                (x0 + t * move) % length,
+                v0 + t * (v1 - v0),
+                s0 + t * (s1 - s0),
+            )
 
 
 def draw(x, v, side, time, length, font):
     image = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     pen = ImageDraw.Draw(image)
-    pen.text((10, 10), f"time {time:4.1f} s     agent {v[0] * 3.6:3.0f} km/h",
-             fill=INK, font=font)
+    pen.text(
+        (10, 10),
+        f"time {time:4.1f} s     agent {v[0] * 3.6:3.0f} km/h",
+        fill=INK,
+        font=font,
+    )
     # Legend: the agent and the speed scale of the other cars.
     pen.rectangle((560, 13, 580, 23), fill=AGENT)
     pen.text((586, 10), "agent", fill=INK, font=font)
     pen.text((660, 10), f"others {SLOW * 3.6:.0f}", fill=INK, font=font)
     for k in range(100):
-        pen.line((750 + k, 13, 750 + k, 23),
-                 fill=colour(SLOW + (FAST - SLOW) * k / 99))
+        pen.line(
+            (750 + k, 13, 750 + k, 23),
+            fill=colour(SLOW + (FAST - SLOW) * k / 99),
+        )
     pen.text((858, 10), f"{FAST * 3.6:.0f} km/h", fill=INK, font=font)
 
     bottom = ROAD_TOP + 3 * LANE
@@ -86,35 +97,56 @@ def draw(x, v, side, time, length, font):
         front = (0.4 * WINDOW + rel[i]) * SCALE
         y = bottom - (side[i] + 0.5) * LANE
         pen.rounded_rectangle(
-            (front - CAR_LENGTH * SCALE, y - 7, front, y + 7), radius=4,
-            fill=AGENT if i == 0 else colour(v[i]))
-    pen.text((10, bottom + 6), f"{WINDOW:.0f} m around the agent, "
-             "driving to the right", fill=INK, font=font)
+            (front - CAR_LENGTH * SCALE, y - 7, front, y + 7),
+            radius=4,
+            fill=AGENT if i == 0 else colour(v[i]),
+        )
+    pen.text(
+        (10, bottom + 6),
+        f"{WINDOW:.0f} m around the agent, driving to the right",
+        fill=INK,
+        font=font,
+    )
 
-    pen.text((10, RING_TOP - 18), f"whole ring, {length / 1000:.0f} km",
-             fill=INK, font=font)
+    pen.text(
+        (10, RING_TOP - 18),
+        f"whole ring, {length / 1000:.0f} km",
+        fill=INK,
+        font=font,
+    )
     pen.rectangle((0, RING_TOP, WIDTH, RING_TOP + 30), fill=ROAD)
     for i in range(x.size - 1, -1, -1):
         px = x[i] / length * WIDTH
         py = RING_TOP + 25 - side[i] * 10
         half = 4 if i == 0 else 2
-        pen.rectangle((px - 2 * half, py - half, px, py + half - 1),
-                      fill=AGENT if i == 0 else colour(v[i]))
+        pen.rectangle(
+            (px - 2 * half, py - half, px, py + half - 1),
+            fill=AGENT if i == 0 else colour(v[i]),
+        )
     return image
 
 
 def main():
     length = Traffic().length
     font = ImageFont.load_default(size=14)
-    frames = [draw(*state, k / FPS, length, font)
-              for k, state in enumerate(interpolate(record(), length))]
+    frames = [
+        draw(*state, k / FPS, length, font)
+        for k, state in enumerate(interpolate(record(), length))
+    ]
     # One palette for all frames keeps colours steady and the file small.
     palette = frames[0].quantize(colors=64)
-    frames = [f.quantize(palette=palette, dither=Image.Dither.NONE)
-              for f in frames]
+    frames = [
+        f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames
+    ]
     out = ROOT / "docs" / "traffic.gif"
-    frames[0].save(out, save_all=True, append_images=frames[1:],
-                   duration=1000 // FPS, loop=0, optimize=True)
+    frames[0].save(
+        out,
+        save_all=True,
+        append_images=frames[1:],
+        duration=1000 // FPS,
+        loop=0,
+        optimize=True,
+    )
     print(f"{out.name}: {len(frames)} frames, {out.stat().st_size} bytes")
 
 

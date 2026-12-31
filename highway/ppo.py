@@ -97,8 +97,9 @@ class PPO:
             names.append("cost")
         self.critics = {n: MLP([obs_size, h, h, 1], self.rng) for n in names}
         self.actor_opt = Adam(self.actor.params, self.config.lr)
-        self.critic_opts = {n: Adam(c.params, self.config.lr)
-                            for n, c in self.critics.items()}
+        self.critic_opts = {
+            n: Adam(c.params, self.config.lr) for n, c in self.critics.items()
+        }
         self.multiplier = self.config.multiplier
         self.obs = None
 
@@ -127,8 +128,9 @@ class PPO:
             "terminated": np.zeros((steps, n), bool),
             "done": np.zeros((steps, n), bool),
         }
-        stats = dict.fromkeys(("distance", "crashes", "lane_changes",
-                               "intervened"), 0.0)
+        stats = dict.fromkeys(
+            ("distance", "crashes", "lane_changes", "intervened"), 0.0
+        )
         for t in range(steps):
             obs = self.obs
             logits = self.actor(obs)
@@ -181,9 +183,13 @@ class PPO:
             # Relative excess over the limit, bounded so early data with many
             # crashes does not throw the multiplier far off.
             excess = np.clip(rate / c.cost_limit - 1.0, -1.0, 3.0)
-            self.multiplier = float(np.clip(
-                self.multiplier + c.multiplier_lr * excess,
-                0.0, c.multiplier_max))
+            self.multiplier = float(
+                np.clip(
+                    self.multiplier + c.multiplier_lr * excess,
+                    0.0,
+                    c.multiplier_max,
+                )
+            )
             adv = adv - self.multiplier * cost_adv
 
         batch = adv.size
@@ -192,8 +198,10 @@ class PPO:
         action, old_logp = data["action"].ravel(), data["logp"].ravel()
         adv = adv.ravel()
         adv = (adv - adv.mean()) / (adv.std() + 1e-8)
-        targets = {n: (t.ravel() * (1.0 - c.gamma)).astype(np.float32)
-                   for n, t in targets.items()}
+        targets = {
+            n: (t.ravel() * (1.0 - c.gamma)).astype(np.float32)
+            for n, t in targets.items()
+        }
 
         lr = c.lr * (1.0 - 0.9 * progress)
         self.actor_opt.lr = lr
@@ -202,17 +210,26 @@ class PPO:
         for _ in range(c.epochs):
             order = self.rng.permutation(batch)
             for start in range(0, batch, c.minibatch):
-                i = order[start:start + c.minibatch]
+                i = order[start : start + c.minibatch]
                 logits, inputs = self.actor.forward(obs[i])
-                _, grad = policy_loss(logits, mask[i], action[i], old_logp[i],
-                                      adv[i], c.clip, c.entropy)
-                self.actor_opt.step(self.actor.backward(
-                    inputs, grad.astype(np.float32)))
+                _, grad = policy_loss(
+                    logits,
+                    mask[i],
+                    action[i],
+                    old_logp[i],
+                    adv[i],
+                    c.clip,
+                    c.entropy,
+                )
+                self.actor_opt.step(
+                    self.actor.backward(inputs, grad.astype(np.float32))
+                )
                 for name, critic in self.critics.items():
                     out, inputs = critic.forward(obs[i])
                     error = out - targets[name][i, None]
                     self.critic_opts[name].step(
-                        critic.backward(inputs, error / len(i)))
+                        critic.backward(inputs, error / len(i))
+                    )
 
 
 class Policy:

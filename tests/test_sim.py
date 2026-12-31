@@ -61,11 +61,15 @@ def test_reward_counts_lane_change_cost():
     assert info["distance"][0] == pytest.approx(10.5)
 
 
-@pytest.mark.parametrize("cars, action, cause", [
-    ([(0, 30, 0), (12, 5, 0)], Action.KEEP, Crash.REAR_END),
-    ([(20, 0, 0), (8, 30, 0)], Action.KEEP, Crash.HIT_FROM_BEHIND),
-    ([(100, 20, 0), (102, 20, 1)], Action.LEFT, Crash.LANE_CHANGE),
-], ids=["rear-end", "from-behind", "lane-change"])
+@pytest.mark.parametrize(
+    "cars, action, cause",
+    [
+        ([(0, 30, 0), (12, 5, 0)], Action.KEEP, Crash.REAR_END),
+        ([(20, 0, 0), (8, 30, 0)], Action.KEEP, Crash.HIT_FROM_BEHIND),
+        ([(100, 20, 0), (102, 20, 1)], Action.LEFT, Crash.LANE_CHANGE),
+    ],
+    ids=["rear-end", "from-behind", "lane-change"],
+)
 def test_collision_causes(cars, action, cause):
     env = scene(cars, crash_penalty=3.0)
     hold(env, 1)
@@ -123,8 +127,9 @@ def test_vectorised_and_single_runs_agree(noise):
     options = {"seed": 7, "gap_noise": noise, "speed_noise": noise}
     together = rollout(VecHighway(4, **options), actions)
     for i in range(4):
-        alone = rollout(VecHighway(1, first_env=i, **options),
-                        actions[:, i:i + 1])
+        alone = rollout(
+            VecHighway(1, first_env=i, **options), actions[:, i : i + 1]
+        )
         for a, b in zip(together, alone, strict=True):
             np.testing.assert_array_equal(a[i], b[0])
 
@@ -178,12 +183,17 @@ def test_rule_based_agent_keeps_its_braking_limit():
 
 def test_every_method_starts_in_the_same_state():
     plain = VecHighway(n_envs=4, seed=5)
-    tuned = VecHighway(n_envs=4, seed=5, rule_brake=4.0,
-                       rule_driver={"headway": 0.25, "polite": 0.0})
+    tuned = VecHighway(
+        n_envs=4,
+        seed=5,
+        rule_brake=4.0,
+        rule_driver={"headway": 0.25, "polite": 0.0},
+    )
     assert np.array_equal(plain.reset(), tuned.reset())
     for name in ("x", "v", "lane"):
-        assert np.array_equal(getattr(plain.cars, name),
-                              getattr(tuned.cars, name))
+        assert np.array_equal(
+            getattr(plain.cars, name), getattr(tuned.cars, name)
+        )
     # The settings hold for the agent alone, and again after a restart.
     for _ in range(121):
         tuned.step_rules()
