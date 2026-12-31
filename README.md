@@ -149,7 +149,7 @@ The first run compiles the physics, which takes some seconds. The trained polici
 
 ## Second part
 
-The work goes on with very rare collisions, a less cautious shield and noisy sensors: see the [plan](docs/plan2.md) and the [lab log](docs/log.md). `scripts/rare_events.py`, `reach_experiments.py`, `reach_safety.py` and the two `analyse_` scripts for them belong to it, and the results are in a folder of their own.
+The work goes on with very rare collisions, a less cautious shield and noisy sensors: see the [plan](docs/plan2.md) and the [lab log](docs/log.md). The [plan of the third part](docs/plan3.md) turns to recorded drivers, an opponent that looks for crashes and proofs about the policy. `scripts/rare_events.py`, `reach_experiments.py`, `reach_safety.py` and the two `analyse_` scripts for them belong to it, and the results are in a folder of their own.
 
 ## Limits
 
