@@ -180,3 +180,19 @@ Open problems:
 - Changing lanes as a way out of a crash is not part of the sets; that needs the three cars in one state.
 - The new shield assumes, like RSS, that the car ahead stays in its lane. A car that moves over while the agent is close behind it is outside both guarantees.
 
+
+## 2026-12-31: a tracker for the neighbours (milestone 7, first part)
+
+Done:
+- `highway/track.py`: a Kalman filter on gap and relative speed for each of the six slots of the observation, with a model of constant relative speed. A measurement more than 4 standard deviations from the prediction starts a new track. Tests in `tests/test_track.py`.
+- `scripts/track_errors.py`: the five policies of "shield in training" drive with the shield on noisy observations (gap 2 m, speed 1 m/s), and a second simulator without noise gives the true values of the same states. Results in `results/part2/track_errors.csv`. A second run gave the same file.
+- The code is now formatted with `ruff format`, which it had not been (36 files), and the third part of the plan is in `docs/plan3.md`.
+
+On development traffic (seed 4000; the acceleration noise of 1 m/s² was chosen on seed 1000 by the gap error):
+- Root mean square error of a gap: 2.00 m raw, 0.96 m tracked. Of a relative speed: 1.00 and 0.83 m/s.
+- Error that makes the state look safer, 99 % quantile: gap 4.66 and 2.31 m, relative speed 2.33 and 1.85 m/s.
+- The speed gains little. With 0.25 m/s² the filter trusts its model too much and the speed error is no better than raw.
+
+Not done yet: the tracker is not connected to a shield, the margins are not set, and missed detections are not in the simulator. The own speed is noisy too and passes through unfiltered. How H6 is decided is to be written before its test runs.
+
+Next: margins from the tracking errors on development traffic, then collisions under noise with both shields.
