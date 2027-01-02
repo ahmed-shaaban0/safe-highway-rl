@@ -57,6 +57,17 @@ Written after the sets were computed and after one trial on development traffic 
 - **Safety.** The interval over training seeds of the difference in collisions per 100 km lies within 0.1 of zero. Two shields without a collision give an interval of no width, so the new shield also gets the plain simulation of the first answer to H4: the same 200,000 starts at training density and 100,000 each in dense and aggressive traffic. With an emergency stop it gets the same plain starts and splitting; this is reported and is not part of the verdict.
 - **Controls.** The RSS shield without its smallest gap of 1 m, and the new shield with that gap, to separate the margin from the sets. Also penalties 1, 30 and 100 under both shields, all six conditions, and assumed braking of 6, 5 and 4 m/s².
 
+## How H6 is decided (fixed on 2 January 2027)
+
+Written after a trial on development traffic (seed 1000, `results/part2/track_trial.csv`) and before any run of the tracker or the margins on test traffic.
+
+- **The method.** The tracker of `highway/track.py` with its present settings. The policy reads the tracked observation, the shield reads it widened by the 0.9 quantiles of the errors in `results/part2/track_margins.csv`. This level is the smallest of 0.9, 0.99 and 0.999 tried, and with it both shields were below 0.1 collisions per 100 km in the trial. Nothing is tuned again.
+- **The verdict** is on the RSS shield, the one of the first part. The shield from the reachable sets is run in the same way and reported.
+- **Runs.** The five policies of "shield in training", test traffic (seed 2000), noise of the first part (gap 2 m, speed 1 m/s), 4,000 episodes per policy with the method and with the same shield on the raw observation.
+- **Rate.** H6 holds only if the upper ends of both 95 % intervals for the method are below 0.1 per 100 km: the one over the five policies and the exact Poisson one for the pooled count (two shields without a collision would otherwise give an interval of no width).
+- **Cost.** Mean speed on the raw observation minus mean speed with the method, paired by policy. The upper end of its 95 % interval has to be below 0.5 m/s.
+- **Reported, not part of the verdict:** noise at 0.5 and 2 times this level with the same margins and with margins measured there, the share of errors inside the margins on test traffic, and missed detections once the simulator has them.
+
 ## Milestones
 
 - [x] **5. Rare events.** Splitting and cross-entropy, tests on a model with a known rate, agreement with plain simulation, the crashes of the shield, first answer to H4.

@@ -196,3 +196,27 @@ On development traffic (seed 4000; the acceleration noise of 1 m/s² was chosen 
 Not done yet: the tracker is not connected to a shield, the margins are not set, and missed detections are not in the simulator. The own speed is noisy too and passes through unfiltered. How H6 is decided is to be written before its test runs.
 
 Next: margins from the tracking errors on development traffic, then collisions under noise with both shields.
+
+## 2027-01-02: margins and a first trial under noise (milestone 7, second part)
+
+Done:
+- `highway/margin.py`: widens an observation towards the less safe side (gap, own speed, speed of the car ahead and behind), with tests. Both shields read it unchanged.
+- `scripts/track_margins.py` (about half a minute on 4 cores): the margins are quantiles of the tracker's errors, then both shields drive on noisy observations. Results in `results/part2/track_margins.csv` and `track_trial.csv`. A second run gave the same files.
+- How H6 is decided is written in the plan.
+
+Trial on development traffic (seed 1000, about 2,700 to 2,800 km per row, collisions per 100 km and mean speed):
+
+| Observation the shield reads | RSS shield | Reachable sets |
+|---|---|---|
+| raw | 0.54 at 23.34 m/s | 2.77 at 23.37 m/s |
+| tracked | 0.18 at 23.35 m/s | 0.79 at 23.35 m/s |
+| tracked, 0.9 margins | 0 collisions, 22.87 m/s | 0.07 (2 collisions), 22.87 m/s |
+| tracked, 0.99 margins | 0 collisions, 22.42 m/s | 0 collisions, 22.42 m/s |
+
+- Tracking alone is not enough: it removes about two thirds of the collisions and no more.
+- The 0.9 margins cost 0.47 m/s, just under the 0.5 that H6 allows. The verdict on the cost may go either way.
+- The shield from the reachable sets stays the more fragile one under noise, as seen in milestone 6.
+
+Limits: margins and trial use the same development traffic. A count of 0 in 2,700 km only puts the rate below about 0.11 per 100 km, so the test runs are longer.
+
+Next: the test runs by the rule in the plan, missed detections in the simulator and the tracker, noise at 0.5 and 2 times, then the answer to H6.
